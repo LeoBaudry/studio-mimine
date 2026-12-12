@@ -45,4 +45,14 @@ Conséquences pour écrire du code :
 - Shaders GLSL : fichiers `.glsl` importés avec `?raw` dans les scènes.
 - Polices auto-hébergées dans `public/fonts/` (`.woff2`), `@font-face` dans `global.css`, preload dans `BaseLayout.astro`.
 - Serveur de dev pour un agent : `astro dev --background` (`astro dev stop|status|logs`).
-- `src/pages/index.astro` et `src/pages/transition.astro` sont des **pages de test techniques** à remplacer/supprimer.
+
+## Layout et menu
+
+- **Commits** : l'équipe commite à la main, ne jamais committer.
+- Direction : **simplicité**. Une seule couleur de fond (`mimine-black`) sur tout le site, chartreuse (`mimine-acid`) en accent rare, peu de texte. Photos réelles de Mimine (`public/img/mimine/*.webp`), pas de dither.
+- Polices : DM Sans (titres/texte) et DM Mono (labels, `font-mono`), auto-hébergées via `@fontsource` (importées dans BaseLayout).
+- Layout vertical simple : `<main id="main">` > sections de la page > `<Footer>`. Le scroll horizontal a été abandonné.
+- Animations disponibles (`data-anim`) : `split`, `reveal`, `parallax` (+ `data-speed`, `data-start`), `words` (mots allumés au scroll), `rise` (lettres qui montent) ; `[data-stack]` (sections empilées : la suivante monte par-dessus la précédente) ; `[data-bend]` sur une `<img>` (arrive du bas courbée, se redresse au centre, WebGL `three/scenes/bend.ts` via `<div data-three="bend">`) ; `[data-snap]` (calage Lenis sur la section) ; `[data-trail]` + `[data-trail-img]` (traînée d'images en volet) ; `[data-cursor-zone]` + `[data-cursor-badge]` (badge qui suit le curseur) ; `[data-top-logo]` (logo masqué dès le premier scroll). Réglages en haut de chaque fichier.
+- Ton « pas IA » : titres de section descriptifs, précédés de la moustache du logo (`<SectionTitle>`), sans numéros, sans tiret cadratin, sans formules creuses, sans enchaînement de phrases courtes (« On dessine. On code. »), qui fait très IA.
+- Menu : `src/components/Nav/` (`Nav.astro`, `nav.ts` avec réglages `ANIM` en haut, `pages.ts`). Persistant ; `initNav()` une fois, `resetNav()` sur page-load. Navigation depuis le menu : `navigate(href, { info: SKIP_CURTAIN })` pour ne pas jouer le rideau.
+- Animations du menu : uniquement `transform` et `opacity` (les `clipPath`/`zIndex` sur `<main>` sont posés instantanément sous les bandes, jamais animés).

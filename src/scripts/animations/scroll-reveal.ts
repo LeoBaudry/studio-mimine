@@ -9,13 +9,9 @@ export const initScrollReveals: AnimationInit = (scope, { reduceMotion }) => {
     gsap.from(el, {
       autoAlpha: 0,
       y: 60,
-      duration: 1,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: el,
-        start: 'top 85%',
-        toggleActions: 'play none none reverse',
-      },
+      duration: 1.2,
+      ease: 'expo.out',
+      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
     });
   });
 };

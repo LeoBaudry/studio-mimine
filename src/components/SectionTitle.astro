@@ -1,0 +1,16 @@
+---
+/** Titre de section : mini moustache du logo + libellé descriptif en mono. */
+import Moustache from '@/components/Moustache.astro';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<p class:list={['flex items-center gap-3 self-start font-mono text-xs uppercase', className]}>
+  <Moustache class="h-2.5 w-auto shrink-0 text-mimine-acid" />
+  <span data-anim="lines">
+    <slot />
+  </span>
+</p>

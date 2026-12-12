@@ -1,0 +1,92 @@
+---
+/**
+ * Footer : photo de Mimine plein écran (parallaxe), grande phrase + CTA.
+ * En continuant de scroller, la phrase rapetisse et un panneau en verre dépoli
+ * monte avec les infos. Animation : src/scripts/animations/footer.ts.
+ */
+import CatFace from '@/components/CatFace.astro';
+import { NAV_PAGES } from '@/components/Nav/pages';
+
+const links = [
+  { href: 'https://www.instagram.com/', label: 'Instagram' },
+  { href: 'https://www.linkedin.com/', label: 'LinkedIn' },
+  { href: '/mentions-legales', label: 'Mentions légales' },
+];
+---
+
+<footer data-footer class="relative h-[230svh] bg-mimine-black">
+  <div class="sticky top-0 h-svh overflow-hidden">
+    <div data-footer-image class="absolute inset-x-0 -top-[15%] h-[130%]">
+      <img
+        src="/img/mimine/footer.webp"
+        alt="Mimine en gros plan"
+        loading="lazy"
+        class="size-full object-cover brightness-[0.6]"
+      />
+    </div>
+
+    <!-- Grande phrase + CTA -->
+    <div
+      data-footer-hero
+      class="absolute inset-x-6 top-[22svh] mx-auto flex max-w-5xl flex-col items-center text-center"
+    >
+      <p data-anim="lines" class="text-3xl leading-[1.05] tracking-tighter md:text-7xl">
+        Un projet qui mérite du <span class="whitespace-nowrap">caractère ?</span> Écrivez-nous, Mimine lira par-dessus notre épaule.
+      </p>
+      <a
+        href="/contact"
+        class="mt-10 inline-flex items-center gap-3 rounded-[3px] bg-mimine-acid px-7 py-4 font-mono text-sm text-mimine-black uppercase"
+      >
+        Démarrer un projet <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <!-- Panneau verre dépoli avec les infos -->
+    <div
+      data-footer-panel
+      class="absolute inset-x-3 bottom-3 grid h-[54svh] grid-rows-[auto_1fr_auto] gap-6 rounded-[3px] border border-mimine-cream/15 bg-mimine-black/35 p-5 backdrop-blur-2xl md:inset-x-6 md:bottom-6 md:p-8"
+    >
+      <nav aria-label="Pied de page">
+        <ul
+          class="flex flex-wrap justify-between gap-x-6 gap-y-2 font-mono text-xs tracking-[0.3em] uppercase"
+        >
+          {NAV_PAGES.map((page) => (
+            <li>
+              <a href={page.href} class="transition-colors hover:text-mimine-acid">
+                [&nbsp;{page.title}&nbsp;]
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="grid items-center gap-6 md:grid-cols-12">
+        <CatFace class="hidden w-28 text-mimine-acid md:col-span-4 md:block md:w-36 md:pl-[4vw]" />
+        <div class="md:col-span-8 md:text-right">
+          <p class="font-mono text-xs uppercase opacity-60">Écrire au studio</p>
+          <a
+            href="mailto:bonjour@studio-mimine.fr"
+            class="mt-3 block text-2xl tracking-tight break-all transition-colors hover:text-mimine-acid md:text-5xl"
+          >
+            bonjour@studio-mimine.fr
+          </a>
+        </div>
+      </div>
+
+      <div
+        class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 font-mono text-xs uppercase"
+      >
+        <ul class="flex flex-wrap gap-x-6 gap-y-1">
+          {links.map((link) => (
+            <li>
+              <a href={link.href} class="hover:text-mimine-acid">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="opacity-60">© {new Date().getFullYear()} Studio Mimine, Montbéliard, SAÉ 501</p>
+      </div>
+    </div>
+  </div>
+</footer>

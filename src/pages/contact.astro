@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Section from '@/components/Section.astro';
+---
+
+<BaseLayout title="Contact — Studio Mimine">
+  <Section class="">
+    <h1 data-anim="split" class="text-7xl leading-[0.85] font-black uppercase md:text-[12vw]">
+      On en parle ?
+    </h1>
+    <a
+      href="mailto:bonjour@studio-mimine.fr"
+      class="mt-8 w-fit text-2xl font-bold underline md:text-4xl"
+    >
+      bonjour@studio-mimine.fr
+    </a>
+  </Section>
+
+  <Section class="md:flex-row md:items-center md:gap-16">
+    <!-- Formulaire factice : pas encore branché -->
+    <form class="grid w-full max-w-xl gap-4" onsubmit="return false">
+      <label class="grid gap-1 text-sm font-bold uppercase">
+        Nom
+        <input
+          type="text"
+          name="nom"
+          class="border-2 border-mimine-cream bg-transparent p-3 font-normal normal-case"
+        />
+      </label>
+      <label class="grid gap-1 text-sm font-bold uppercase">
+        E-mail
+        <input
+          type="email"
+          name="email"
+          class="border-2 border-mimine-cream bg-transparent p-3 font-normal normal-case"
+        />
+      </label>
+      <label class="grid gap-1 text-sm font-bold uppercase">
+        Votre projet
+        <textarea
+          name="message"
+          rows="5"
+          class="border-2 border-mimine-cream bg-transparent p-3 font-normal normal-case"
+        ></textarea>
+      </label>
+      <button
+        type="submit"
+        class="w-fit bg-mimine-cream px-8 py-4 font-bold text-mimine-black uppercase"
+      >
+        Envoyer
+      </button>
+    </form>
+    <div data-anim="reveal" class="mt-12 md:mt-0">
+      <p class="text-3xl font-black uppercase">Passez au studio</p>
+      <p class="mt-4">
+        4 place Tharradin
+        <br />
+        25200 Montbéliard
+      </p>
+      <p class="mt-4">
+        Du lundi au vendredi, 9h–18h.
+        <br />
+        Le chat est là le mercredi.
+      </p>
+    </div>
+  </Section>
+</BaseLayout>

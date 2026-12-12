@@ -1,0 +1,145 @@
+---
+/**
+ * Menu « la page qui tombe ». Logique : ./nav.ts (initialisé par src/scripts/app.ts).
+ * transition:persist : le menu survit aux navigations, son état est remis à zéro
+ * sur astro:page-load.
+ */
+import { NAV_PAGES, NAV_SECONDARY } from './pages';
+---
+
+<div id="site-nav" transition:persist>
+  <button
+    type="button"
+    data-nav-toggle
+    aria-expanded="false"
+    aria-controls="nav-panel"
+    aria-label="Ouvrir le menu"
+    class="fixed top-5 right-5 z-[100] flex h-11 w-40 items-center justify-between overflow-hidden rounded-[3px] bg-mimine-acid px-4 text-sm font-bold tracking-tight text-mimine-black uppercase"
+  >
+    <!-- Icône : deux traits qui se croisent en X à l'ouverture -->
+    <span class="relative block h-2.5 w-5" aria-hidden="true">
+      <span data-nav-line class="absolute top-0 left-0 h-0.5 w-full origin-center bg-current"
+      ></span>
+      <span data-nav-line class="absolute bottom-0 left-0 h-0.5 w-full origin-center bg-current"
+      ></span>
+    </span>
+    <span
+      class="relative block h-[1.2em] min-w-[6ch] overflow-hidden text-right leading-[1.2em]"
+      aria-hidden="true"
+    >
+      <span data-nav-label class="block">
+        Menu
+      </span>
+      <span data-nav-label class="absolute top-full right-0 block">
+        Fermer
+      </span>
+    </span>
+  </button>
+
+  <div id="nav-panel" data-nav-panel hidden>
+    <div data-nav-bg class="fixed inset-0 z-[80] bg-mimine-acid"></div>
+
+    <nav aria-label="Principal" class="fixed inset-x-0 top-0 z-[90] h-[56svh] md:h-[76svh]">
+      <!-- Mobile : cartes horizontales empilées. Desktop : cartes verticales côte à côte. -->
+      <ul class="flex h-full flex-col justify-end gap-2 px-[6vw] pt-24 pb-3 md:flex-row md:items-end md:justify-center md:gap-5 md:px-4 md:pb-6">
+        {NAV_PAGES.map((page) => (
+          <li data-nav-card data-href={page.href} class="nav-ticket min-h-0 flex-1 md:h-full md:w-[22vw] md:max-w-60 md:flex-none">
+            <a href={page.href} class="nav-card stamp relative block h-full">
+              <span data-nav-plate class="absolute inset-0 bg-mimine-smoke" />
+              <span data-nav-content class="absolute inset-0">
+                <img src={page.image} alt="" class="absolute inset-0 size-full object-cover" />
+                <span class="absolute top-4 left-4 flex items-start gap-2">
+                  <span class="bg-mimine-black px-2 py-1 text-lg leading-none font-black text-mimine-cream uppercase md:rotate-180 md:px-1 md:py-2 md:text-3xl md:[writing-mode:vertical-rl]">
+                    {page.title}
+                  </span>
+                </span>
+                <span class="absolute right-3 bottom-4 left-3 hidden bg-mimine-black px-2 py-1 text-xs text-mimine-cream md:block">
+                  {page.phrase}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <!-- Liens secondaires : icônes alignées sur le bouton du menu -->
+    <ul class="fixed top-5 left-5 z-[90] flex gap-2">
+      {NAV_SECONDARY.map((link) => (
+        <li class="overflow-hidden rounded-[3px]">
+          <a
+            data-nav-secondary
+            href={link.href}
+            aria-label={link.label}
+            title={link.label}
+            class="grid size-11 place-items-center bg-mimine-black text-mimine-acid transition-colors hover:bg-mimine-cream hover:text-mimine-black"
+          >
+            <!-- Icônes provisoires : à remplacer par les vraies -->
+            <svg
+              viewBox="0 0 24 24"
+              class="size-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              {link.icon === 'instagram' && (
+                <>
+                  <rect x="4" y="4" width="16" height="16" rx="4" />
+                  <circle cx="12" cy="12" r="3.5" />
+                </>
+              )}
+              {link.icon === 'linkedin' && (
+                <>
+                  <rect x="4" y="4" width="16" height="16" rx="1" />
+                  <path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13a2.5 2.5 0 0 1 5 0v2.5" />
+                </>
+              )}
+              {link.icon === 'mail' && (
+                <>
+                  <rect x="3.5" y="6" width="17" height="12" rx="1" />
+                  <path d="m4 7 8 6 8-6" />
+                </>
+              )}
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <!-- Zone cliquable posée sur la carte de la page actuelle (position calculée en JS) -->
+    <button
+      type="button"
+      data-nav-page-card
+      aria-label="Fermer le menu et revenir à la page"
+      class="fixed z-[90]"
+    ></button>
+
+    <div data-nav-flip-layer class="pointer-events-none fixed inset-0 z-[97]"></div>
+  </div>
+</div>
+
+<style>
+  /* Survol : la carte monte et un trait crème suit le contour du ticket,
+     perforations comprises (drop-shadow suit la forme du masque). */
+  .nav-card {
+    transition: transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1);
+  }
+  .nav-card:hover,
+  .nav-card:focus-visible {
+    transform: translateY(-14px);
+  }
+  .nav-ticket {
+    --line: rgb(236 233 225 / 0);
+    filter: drop-shadow(1.5px 0 0 var(--line)) drop-shadow(-1.5px 0 0 var(--line))
+      drop-shadow(0 1.5px 0 var(--line)) drop-shadow(0 -1.5px 0 var(--line));
+    transition: filter 0.3s ease;
+  }
+  .nav-ticket:hover,
+  .nav-ticket:has(:focus-visible) {
+    --line: rgb(236 233 225 / 1);
+  }
+  [data-nav-flip-layer] > [data-nav-plate] {
+    border-radius: 0;
+  }
+</style>

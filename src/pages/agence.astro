@@ -1,0 +1,68 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Section from '@/components/Section.astro';
+import { TEAM } from '@/data/fake';
+
+const values = [
+  { t: 'Du grain', d: 'On préfère une image imparfaite et vivante à un rendu lisse et oubliable.' },
+  { t: 'Du local', d: 'On travaille avec les assos, artisans et villes du Nord Franche-Comté.' },
+  { t: 'Du jeu', d: 'Chaque projet commence par une session de bidouille sans contrainte.' },
+];
+---
+
+<BaseLayout title="Agence — Studio Mimine">
+  <Section class="">
+    <h1 data-anim="split" class="text-7xl leading-[0.85] font-black uppercase md:text-[12vw]">
+      L’agence
+    </h1>
+    <p class="mt-8 max-w-xl text-lg">
+      Trois étudiants, un chat et une imprimante risographie. Studio Mimine est né en 2024 à l’IUT
+      de Montbéliard.
+    </p>
+  </Section>
+
+  <Section>
+    <h2 class="mb-10 text-5xl font-black uppercase md:text-7xl">Nos valeurs</h2>
+    <ul class="grid gap-8 md:grid-cols-3">
+      {values.map((v) => (
+        <li data-anim="reveal" class="border-t border-current pt-6">
+          <h3 class="text-3xl font-black uppercase">{v.t}</h3>
+          <p class="mt-4">{v.d}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section class="">
+    <h2 class="mb-10 text-5xl font-black uppercase md:text-7xl">L’équipe</h2>
+    <ul class="grid gap-8 md:grid-cols-3">
+      {TEAM.map((m) => (
+        <li data-anim="reveal">
+          <img
+            src={m.image}
+            alt=""
+            loading="lazy"
+            class="aspect-[3/4] w-full max-w-64 object-cover"
+          />
+          <p class="mt-3 text-2xl font-black uppercase">{m.name}</p>
+          <p class="text-sm">{m.role}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section>
+    <ul class="grid gap-12 md:grid-cols-3">
+      {[
+        ['40+', 'projets livrés'],
+        ['12', 'clients fidèles'],
+        ['1', 'chat (Mimine)'],
+      ].map(([n, l]) => (
+        <li data-anim="reveal">
+          <p class="text-8xl font-black text-mimine-acid md:text-9xl">{n}</p>
+          <p class="mt-2 text-lg uppercase">{l}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+</BaseLayout>

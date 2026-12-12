@@ -1,0 +1,124 @@
+import { gsap } from '@/scripts/gsap';
+import type { AnimationInit } from './types';
+
+/* ------------------------------ Réglages ------------------------------ */
+const TRAIL = {
+  /** distance (px) parcourue par la souris entre deux images */
+  distance: 110,
+  /** délai avant l'apparition (s) */
+  delay: 0.12,
+  /** nombre max d'images affichées : au-delà, la plus ancienne sort tout de suite */
+  max: 6,
+  /** temps pendant lequel une image reste en place (s) */
+  hold: 1,
+  /** apparition : volet qui s'ouvre du bas vers le haut */
+  in: { duration: 0.6, ease: 'expo.out' },
+  /** disparition : volet qui se referme vers le haut */
+  out: { duration: 0.6, ease: 'expo.in' },
+};
+/* ---------------------------------------------------------------------- */
+
+/**
+ * <section data-trail> contenant des <img data-trail-img> (modèles, jamais affichés) :
+ * tous les TRAIL.distance px parcourus, une copie d'image se dévoile sous le curseur,
+ * reste en place puis se referme et est supprimée.
+ */
+export const initImageTrail: AnimationInit = (scope, { reduceMotion }) => {
+  if (reduceMotion) return;
+
+  const cleanups: (() => void)[] = [];
+
+  scope.querySelectorAll<HTMLElement>('[data-trail]').forEach((zone) => {
+    const templates = [...zone.querySelectorAll<HTMLImageElement>('[data-trail-img]')];
+    const layer = templates[0]?.parentElement;
+    if (!layer) return;
+
+    let index = 0;
+    let last: { x: number; y: number } | null = null;
+    const shown: { img: HTMLImageElement; timeline: gsap.core.Timeline }[] = [];
+    const all = new Set<HTMLImageElement>();
+
+    const hide = (entry: (typeof shown)[number]) => {
+      entry.timeline.kill();
+      gsap.to(entry.img, {
+        clipPath: 'inset(0% 0% 100% 0%)',
+        ...TRAIL.out,
+        overwrite: true,
+        onComplete: () => {
+          entry.img.remove();
+          all.delete(entry.img);
+        },
+      });
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return; // géré par onTouch
+      spawn(event.clientX, event.clientY);
+    };
+    // Au doigt : les images suivent le glissé, sans bloquer le scroll.
+    const onTouch = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (touch) spawn(touch.clientX, touch.clientY);
+    };
+
+    const spawn = (clientX: number, clientY: number) => {
+      const rect = zone.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      if (last && Math.hypot(x - last.x, y - last.y) < TRAIL.distance) return;
+      last = { x, y };
+
+      // Trop d'images : la plus ancienne sort tout de suite (avec son animation).
+      if (shown.length >= TRAIL.max) hide(shown.shift()!);
+
+      const img = templates[index++ % templates.length]!.cloneNode() as HTMLImageElement;
+      img.removeAttribute('data-trail-img');
+      layer.appendChild(img);
+      all.add(img);
+
+      gsap.set(img, {
+        x,
+        y,
+        xPercent: -50,
+        yPercent: -50,
+        opacity: 1,
+        clipPath: 'inset(100% 0% 0% 0%)',
+      });
+      const entry = {
+        img,
+        timeline: gsap
+          .timeline({ delay: TRAIL.delay })
+          .to(img, { clipPath: 'inset(0% 0% 0% 0%)', ...TRAIL.in })
+          .call(
+            () => {
+              const i = shown.indexOf(entry);
+              if (i !== -1) hide(shown.splice(i, 1)[0]!);
+            },
+            [],
+            `+=${TRAIL.hold}`,
+          ),
+      };
+      shown.push(entry);
+    };
+
+    const onLeave = () => (last = null);
+
+    zone.addEventListener('pointermove', onMove);
+    zone.addEventListener('pointerleave', onLeave);
+    zone.addEventListener('touchmove', onTouch, { passive: true });
+    zone.addEventListener('touchend', onLeave);
+    cleanups.push(() => {
+      zone.removeEventListener('pointermove', onMove);
+      zone.removeEventListener('pointerleave', onLeave);
+      zone.removeEventListener('touchmove', onTouch);
+      zone.removeEventListener('touchend', onLeave);
+      shown.forEach(({ timeline }) => timeline.kill());
+      gsap.killTweensOf([...all]);
+      all.forEach((img) => img.remove());
+      shown.length = 0;
+      all.clear();
+    });
+  });
+
+  return () => cleanups.forEach((cleanup) => cleanup());
+};

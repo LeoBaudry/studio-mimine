@@ -8,6 +8,9 @@
 import { gsap } from '@/scripts/gsap';
 import { prefersReducedMotion } from '@/scripts/motion';
 
+/** info à passer à navigate() pour ne pas jouer le rideau (ex. le menu a sa propre transition) */
+export const SKIP_CURTAIN = 'skip-curtain';
+
 let covered = false;
 
 const curtain = () => document.getElementById('page-transition');
@@ -43,7 +46,13 @@ export function revealPage() {
 
 export function setupPageTransition() {
   document.addEventListener('astro:before-preparation', (event) => {
-    if (prefersReducedMotion()) return;
+    // Pas de rideau : animations réduites, menu (a sa propre transition), retour/avance navigateur
+    if (
+      prefersReducedMotion() ||
+      event.info === SKIP_CURTAIN ||
+      event.navigationType === 'traverse'
+    )
+      return;
     const originalLoader = event.loader;
     event.loader = async () => {
       await Promise.all([coverPage(), originalLoader()]);

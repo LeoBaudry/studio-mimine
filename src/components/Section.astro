@@ -1,0 +1,13 @@
+---
+/** Section plein écran simple. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<section
+  class:list={['relative flex min-h-svh w-full flex-col justify-center p-8 md:p-16', className]}
+>
+  <slot />
+</section>

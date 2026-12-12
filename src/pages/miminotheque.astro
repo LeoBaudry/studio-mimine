@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionTitle from '@/components/SectionTitle.astro';
+
+/** Ajouter ici chaque nouvelle photo déposée dans public/img/mimine/ */
+const photos = [
+  { src: '/img/mimine/grumpy.webp', alt: 'Mimine, l’air contrarié, sur un meuble en bois peint' },
+  { src: '/img/mimine/lying.webp', alt: 'Mimine allongée sur un plaid' },
+  { src: '/img/mimine/plant.webp', alt: 'Mimine assise à côté d’une plante' },
+  { src: '/img/mimine/wc.webp', alt: 'Mimine assise sur l’abattant des toilettes' },
+  { src: '/img/mimine/box.webp', alt: 'Mimine sur une boîte, sur un parquet' },
+];
+---
+
+<BaseLayout title="Miminothèque, Studio Mimine">
+  <section class="px-6 pt-40 pb-24 md:px-12">
+    <SectionTitle>Toutes les photos de Mimine</SectionTitle>
+    <h1
+      data-anim="split"
+      class="mt-6 text-6xl leading-[0.9] font-medium tracking-tighter md:text-[10vw]"
+    >
+      Miminothèque
+    </h1>
+  </section>
+  <section class="columns-2 gap-4 px-6 pb-32 md:columns-3 md:gap-6 md:px-12">
+    {photos.map((photo) => (
+      <img
+        data-anim="reveal"
+        src={photo.src}
+        alt={photo.alt}
+        loading="lazy"
+        class="mb-4 w-full break-inside-avoid md:mb-6"
+      />
+    ))}
+  </section>
+</BaseLayout>

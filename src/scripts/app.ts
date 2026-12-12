@@ -11,16 +11,19 @@ import { getLenis, initLenis, scrollToTop } from '@/scripts/lenis';
 import { initPageAnimations, killPageAnimations } from '@/scripts/animations';
 import { revealPage, setupPageTransition } from '@/scripts/animations/page-transition';
 import { disposeThreeScenes, mountThreeScenes } from '@/scripts/three';
+import { initNav, resetNav } from '@/components/Nav/nav';
 
 // --- Une seule fois, au premier chargement -----------------------------------
 initLenis();
 setupPageTransition();
+initNav();
 
 // --- À chaque page (premier chargement compris) ------------------------------
 document.addEventListener('astro:page-load', () => {
   getLenis()?.resize();
   initPageAnimations();
   void mountThreeScenes();
+  resetNav();
   revealPage();
 
   ScrollTrigger.refresh();
@@ -30,6 +33,7 @@ document.addEventListener('astro:page-load', () => {
 
 // --- Avant de remplacer l'ancienne page par la nouvelle ----------------------
 document.addEventListener('astro:before-swap', (event: TransitionBeforeSwapEvent) => {
+  getLenis()?.start(); // le menu a pu stopper Lenis (sinon le scroll en haut est bloqué)
   killPageAnimations();
   disposeThreeScenes();
 

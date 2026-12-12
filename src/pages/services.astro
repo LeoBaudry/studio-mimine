@@ -1,0 +1,42 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Section from '@/components/Section.astro';
+import { SERVICES } from '@/data/fake';
+
+const steps = ['On se rencontre', 'On bidouille', 'On affine', 'On lance'];
+---
+
+<BaseLayout title="Services — Studio Mimine">
+  <Section class="">
+    <h1 data-anim="split" class="text-7xl leading-[0.85] font-black uppercase md:text-[12vw]">
+      Services
+    </h1>
+    <p class="mt-8 max-w-md text-lg">
+      De l’identité au site web, on accompagne les projets du premier croquis au lancement.
+    </p>
+  </Section>
+  {SERVICES.map((s, i) => (
+    <Section class={s.bg}>
+      <span class="text-sm font-bold">
+        0{i + 1} / 0{SERVICES.length}
+      </span>
+      <h2 data-anim="reveal" class="mt-4 text-6xl leading-[0.9] font-black uppercase md:text-[8vw]">
+        {s.title}
+      </h2>
+      <p data-anim="reveal" class="mt-8 max-w-xl text-xl">
+        {s.text}
+      </p>
+    </Section>
+  ))}
+  <Section>
+    <h2 class="mb-10 text-5xl font-black uppercase md:text-7xl">Méthode</h2>
+    <ol class="grid gap-6 md:grid-cols-4">
+      {steps.map((step, i) => (
+        <li data-anim="reveal" class="p-6">
+          <span class="text-5xl font-black">{i + 1}</span>
+          <p class="mt-4 text-xl font-bold uppercase">{step}</p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+</BaseLayout>

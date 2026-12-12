@@ -1,19 +1,43 @@
 @import 'tailwindcss';
 
 /*
- * Charte graphique de Studio Mimine — À REMPLIR.
- * Chaque variable déclarée dans @theme génère les utilitaires Tailwind correspondants.
- * Exemples de syntaxe (non actifs) :
- *   --color-mimine-xxx: #000000;   → bg-mimine-xxx, text-mimine-xxx…
- *   --font-display: 'Ma Police', sans-serif;   → font-display
- * Les @font-face pointeront vers les fichiers de public/fonts/.
+ * Charte Studio Mimine — une seule couleur de fond, chartreuse en accent rare.
+ * Chaque variable génère les utilitaires Tailwind (bg-mimine-acid, text-mimine-cream…).
  */
 @theme {
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+
+  --color-mimine-black: #1d1b18;
+  --color-mimine-smoke: #2c2a26;
+  --color-mimine-cream: #ece9e1;
+  --color-mimine-acid: #d4f24a;
+  --color-mimine-lilac: #b7afc9;
 }
 
-/* Technique (pas du design) : évite le flash du titre avant le découpage SplitText. */
+@layer base {
+  body {
+    @apply bg-mimine-black text-mimine-cream;
+  }
+}
+
+/* Technique : évite le flash du titre avant le découpage SplitText. */
 @media (prefers-reduced-motion: no-preference) {
-  .js [data-anim='split'] {
+  .js [data-anim='split'],
+  .js [data-anim='lines'] {
     visibility: hidden;
   }
+}
+
+/* Contour « ticket / timbre » : perforations sur les bords (masque statique). */
+.stamp {
+  --r: 5px; /* rayon des trous */
+  --s: 16px; /* pas entre deux trous */
+  --stamp-mask:
+    radial-gradient(circle var(--r), #0000 96%, #000) calc(var(--s) / -2) calc(var(--s) / -2) /
+      var(--s) var(--s) round,
+    linear-gradient(#000 0 0) var(--r) var(--r) / calc(100% - 2 * var(--r))
+      calc(100% - 2 * var(--r)) no-repeat;
+  -webkit-mask: var(--stamp-mask);
+  mask: var(--stamp-mask);
 }

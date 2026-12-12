@@ -3,6 +3,9 @@ import { ClientRouter } from 'astro:transitions';
 import PageTransition from '@/components/PageTransition.astro';
 import Nav from '@/components/Nav/Nav.astro';
 import Footer from '@/components/Footer.astro';
+import Preloader from '@/components/Preloader.astro';
+import TopLogo from '@/components/TopLogo.astro';
+import ScrollCat from '@/components/ScrollCat.astro';
 import '@fontsource-variable/dm-sans';
 import '@fontsource/dm-mono/400.css';
 import '@fontsource/dm-mono/500.css';
@@ -33,18 +36,13 @@ const { title, description = 'Studio Mimine, agence de communication.' } = Astro
     <ClientRouter />
   </head>
   <body>
+    <Preloader />
     <Nav />
+    <ScrollCat />
 
     <!-- #main : réduit en carte par le menu -->
     <main id="main" class="bg-mimine-black">
-      <a
-        href="/"
-        data-top-logo
-        class="fixed top-7 left-1/2 z-50 w-28 -translate-x-1/2 md:w-36"
-        aria-label="Studio Mimine, accueil"
-      >
-        <img src="/img/inspi/Studio-mimine-logo-txt-centre.svg" alt="" class="w-full" />
-      </a>
+      <TopLogo />
       <slot />
       <Footer />
     </main>

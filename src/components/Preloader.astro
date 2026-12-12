@@ -1,0 +1,62 @@
+---
+/**
+ * Préloader : uniquement au premier chargement (retiré des pages suivantes par
+ * src/scripts/app.ts). Animation : src/scripts/preloader.ts.
+ * Fond acide avec un grain, étapes (Mimine dort, se réveille, s'étire, arrive) au fil
+ * du compteur. Logo animé en webm transparent.
+ * Sans JS : jamais affiché (classe `js` requise, voir global.css).
+ */
+
+const steps = ['Mimine dort encore', 'Mimine se réveille', 'Mimine s’étire', 'Mimine arrive'];
+---
+
+<div
+  data-preloader
+  class="fixed inset-0 hidden z-[200] flex-col overflow-hidden bg-mimine-acid text-mimine-black"
+  aria-hidden="true"
+>
+  <!-- Fond : grain -->
+  <svg class="pointer-events-none absolute inset-0 size-full opacity-[0.12] mix-blend-multiply">
+    <filter id="preloader-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#preloader-grain)" />
+  </svg>
+
+  <p class="relative flex justify-between p-6 font-mono text-xs uppercase md:px-12 md:py-10">
+    <span>Studio Mimine</span>
+    <span>Agence de communication</span>
+  </p>
+
+  <div class="relative flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
+    <!-- Étapes : une seule visible à la fois, elles défilent dans la fente -->
+    <p class="relative h-[1.1em] w-full overflow-hidden text-4xl leading-[1.1] tracking-tighter md:text-7xl">
+      {steps.map((step) => (
+        <span data-preloader-step class="absolute inset-x-0 top-0">
+          {step}
+        </span>
+      ))}
+    </p>
+    <video
+      data-preloader-logo
+      src="/img/inspi/logo-mimine-motion.webm"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      class="w-40 brightness-0 md:w-60"
+    ></video>
+  </div>
+
+  <div class="relative flex items-end gap-4 p-6 font-mono text-xs uppercase md:gap-8 md:px-12 md:py-10">
+    <!-- Barre de progression : une moustache qui s'allonge -->
+    <span class="mb-[0.45em] h-px flex-1 bg-mimine-black/20">
+      <span data-preloader-bar class="block h-full origin-left scale-x-0 bg-mimine-black"></span>
+    </span>
+    <span data-preloader-count class="text-3xl leading-none tracking-tighter tabular-nums md:text-5xl">
+      000
+    </span>
+  </div>
+</div>

@@ -9,6 +9,7 @@ import { gsap, ScrollTrigger, Flip } from '@/scripts/gsap';
 import { getLenis } from '@/scripts/lenis';
 import { prefersReducedMotion } from '@/scripts/motion';
 import { SKIP_CURTAIN } from '@/scripts/animations/page-transition';
+import { setScrollCatVisible } from '@/scripts/scroll-cat';
 
 /* ------------------------------ Réglages ------------------------------ */
 const ANIM = {
@@ -25,7 +26,6 @@ const ANIM = {
   cardsFromYPercent: -140,
   /** mobile : les cartes (horizontales) arrivent par la droite */
   cardsFromXPercentMobile: 120,
-  secondary: { duration: 0.6, stagger: 0.06, ease: 'expo.out' },
   toggle: { duration: 0.45, ease: 'expo.inOut' },
   closeTimeScale: 1.4,
   flip: { duration: 0.8, ease: 'expo.inOut' },
@@ -47,7 +47,6 @@ let lines: HTMLElement[];
 let panel: HTMLElement;
 let bg: HTMLElement;
 let cards: HTMLElement[];
-let secondary: HTMLElement[];
 let pageCard: HTMLButtonElement;
 let flipLayer: HTMLElement;
 
@@ -87,7 +86,6 @@ const visibleCards = () => cards.filter((card) => !card.hidden);
 
 function setClosedState() {
   gsap.set(cards, { ...cardsFrom(), opacity: 1 });
-  gsap.set(secondary, { yPercent: 100 });
   gsap.set(labels, { yPercent: 0 });
   gsap.set(lines, { y: 0, rotation: 0 });
   gsap.set(toggle, { clearProps: 'backgroundColor,color' });
@@ -121,6 +119,7 @@ function open() {
   isOpen = busy = true;
   getLenis()?.stop();
   panel.hidden = false;
+  setScrollCatVisible(false);
   main.inert = true;
   setAria(true);
   setClosedState(); // la taille d'écran a pu changer depuis la dernière ouverture
@@ -133,7 +132,7 @@ function open() {
 
   if (prefersReducedMotion()) {
     gsap.set(pageCard, { opacity: 0 });
-    gsap.set([...cards, ...secondary], { xPercent: 0, yPercent: 0 });
+    gsap.set(cards, { xPercent: 0, yPercent: 0 });
     gsap.set(labels, { yPercent: -100 });
     lines.forEach((line, i) => gsap.set(line, CROSS[i]!));
     gsap.set(toggle, toggleOpenColors());
@@ -166,7 +165,6 @@ function open() {
       ease: ANIM.page.ease,
     })
     .to(visibleCards(), { xPercent: 0, yPercent: 0, ...ANIM.cards }, ANIM.cardsDelay)
-    .to(secondary, { yPercent: 0, ...ANIM.secondary }, '<0.3')
     .to(lines, { y: (i) => CROSS[i]!.y, rotation: (i) => CROSS[i]!.rotation, ...ANIM.toggle }, 0)
     .to(labels, { yPercent: -100, ...ANIM.toggle }, 0)
     .to(toggle, { ...toggleOpenColors(), ...ANIM.toggle }, 0);
@@ -187,6 +185,7 @@ function finishClose() {
   isOpen = busy = false;
   getLenis()?.start();
   ScrollTrigger.refresh();
+  setScrollCatVisible(true);
   toggle.focus();
 }
 
@@ -218,7 +217,7 @@ function goTo(card: HTMLElement) {
   flipped = { plate, parent: plate.parentElement! };
   flipLayer.appendChild(plate);
 
-  gsap.to([content, ...visibleCards().filter((c) => c !== card), ...secondary], {
+  gsap.to([content, ...visibleCards().filter((c) => c !== card)], {
     opacity: 0,
     ...ANIM.fade,
   });
@@ -265,7 +264,6 @@ export function initNav() {
   panel = q('[data-nav-panel]', root);
   bg = q('[data-nav-bg]', root);
   cards = qa('[data-nav-card]', root);
-  secondary = qa('[data-nav-secondary]', root);
   pageCard = q<HTMLButtonElement>('[data-nav-page-card]', root);
   flipLayer = q('[data-nav-flip-layer]', root);
 

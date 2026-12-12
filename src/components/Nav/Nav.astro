@@ -4,7 +4,7 @@
  * transition:persist : le menu survit aux navigations, son état est remis à zéro
  * sur astro:page-load.
  */
-import { NAV_PAGES, NAV_SECONDARY } from './pages';
+import { NAV_PAGES } from './pages';
 ---
 
 <div id="site-nav" transition:persist>
@@ -41,7 +41,7 @@ import { NAV_PAGES, NAV_SECONDARY } from './pages';
 
     <nav aria-label="Principal" class="fixed inset-x-0 top-0 z-[90] h-[56svh] md:h-[76svh]">
       <!-- Mobile : cartes horizontales empilées. Desktop : cartes verticales côte à côte. -->
-      <ul class="flex h-full flex-col justify-end gap-2 px-[6vw] pt-24 pb-3 md:flex-row md:items-end md:justify-center md:gap-5 md:px-4 md:pb-6">
+      <ul class="flex h-full flex-col justify-end gap-2 px-[6vw] pt-20 pb-3 md:flex-row md:items-end md:justify-center md:gap-5 md:px-4 md:pb-6">
         {NAV_PAGES.map((page) => (
           <li data-nav-card data-href={page.href} class="nav-ticket min-h-0 flex-1 md:h-full md:w-[22vw] md:max-w-60 md:flex-none">
             <a href={page.href} class="nav-card stamp relative block h-full">
@@ -62,51 +62,6 @@ import { NAV_PAGES, NAV_SECONDARY } from './pages';
         ))}
       </ul>
     </nav>
-
-    <!-- Liens secondaires : icônes alignées sur le bouton du menu -->
-    <ul class="fixed top-5 left-5 z-[90] flex gap-2">
-      {NAV_SECONDARY.map((link) => (
-        <li class="overflow-hidden rounded-[3px]">
-          <a
-            data-nav-secondary
-            href={link.href}
-            aria-label={link.label}
-            title={link.label}
-            class="grid size-11 place-items-center bg-mimine-black text-mimine-acid transition-colors hover:bg-mimine-cream hover:text-mimine-black"
-          >
-            <!-- Icônes provisoires : à remplacer par les vraies -->
-            <svg
-              viewBox="0 0 24 24"
-              class="size-5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              aria-hidden="true"
-            >
-              {link.icon === 'instagram' && (
-                <>
-                  <rect x="4" y="4" width="16" height="16" rx="4" />
-                  <circle cx="12" cy="12" r="3.5" />
-                </>
-              )}
-              {link.icon === 'linkedin' && (
-                <>
-                  <rect x="4" y="4" width="16" height="16" rx="1" />
-                  <path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13a2.5 2.5 0 0 1 5 0v2.5" />
-                </>
-              )}
-              {link.icon === 'mail' && (
-                <>
-                  <rect x="3.5" y="6" width="17" height="12" rx="1" />
-                  <path d="m4 7 8 6 8-6" />
-                </>
-              )}
-            </svg>
-          </a>
-        </li>
-      ))}
-    </ul>
-
     <!-- Zone cliquable posée sur la carte de la page actuelle (position calculée en JS) -->
     <button
       type="button"
@@ -129,15 +84,17 @@ import { NAV_PAGES, NAV_SECONDARY } from './pages';
   .nav-card:focus-visible {
     transform: translateY(-14px);
   }
+  /* Contour au survol : drop-shadow suit la forme du masque (perforations comprises).
+     Aucun filtre au repos : sinon il est recalculé à chaque image pendant l'arrivée des cartes. */
   .nav-ticket {
-    --line: rgb(236 233 225 / 0);
-    filter: drop-shadow(1.5px 0 0 var(--line)) drop-shadow(-1.5px 0 0 var(--line))
-      drop-shadow(0 1.5px 0 var(--line)) drop-shadow(0 -1.5px 0 var(--line));
     transition: filter 0.3s ease;
   }
   .nav-ticket:hover,
   .nav-ticket:has(:focus-visible) {
-    --line: rgb(236 233 225 / 1);
+    filter: drop-shadow(1.5px 0 0 var(--color-mimine-cream))
+      drop-shadow(-1.5px 0 0 var(--color-mimine-cream))
+      drop-shadow(0 1.5px 0 var(--color-mimine-cream))
+      drop-shadow(0 -1.5px 0 var(--color-mimine-cream));
   }
   [data-nav-flip-layer] > [data-nav-plate] {
     border-radius: 0;

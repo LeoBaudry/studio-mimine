@@ -1,24 +1,25 @@
 /** FAUX CONTENU pour juger le rendu. À remplacer par les vrais textes et images. */
+/** Services provisoires. `image` : photo de la row dans <ExpandingRows>. */
 export const SERVICES = [
   {
     title: 'Identité visuelle',
-    text: 'Logo, typographies, couleurs et tout ce qui fait qu’on vous reconnaît du coin de l’œil.',
-    bg: '',
+    text: 'Logo, typographies, couleurs et tout ce qui fait qu’on vous reconnaît du coin de l’œil, même de loin et même pressé.',
+    image: '/img/mimine/grumpy.webp',
   },
   {
-    title: 'Sites web',
-    text: 'Des sites rapides, animés juste ce qu’il faut, faciles à mettre à jour.',
-    bg: '',
+    title: 'Web',
+    text: 'Des sites rapides, animés juste ce qu’il faut et faciles à mettre à jour, pensés pour être parcourus plutôt que subis.',
+    image: '/img/mimine/plant.webp',
   },
   {
-    title: 'Campagnes',
-    text: 'Affiches, réseaux sociaux, vidéo : une idée forte déclinée partout.',
-    bg: '',
+    title: 'Print',
+    text: 'Affiches, éditions et papeterie imprimées avec soin, parce qu’un beau papier se garde plus longtemps qu’une story.',
+    image: '/img/mimine/box.webp',
   },
   {
-    title: 'Motion design',
-    text: 'Logos animés, génériques, petites boucles qui donnent du caractère.',
-    bg: '',
+    title: 'Réseaux sociaux',
+    text: 'Une ligne éditoriale et des formats qui vous ressemblent, déclinés sans s’essouffler d’une publication à l’autre.',
+    image: '/img/mimine/lying.webp',
   },
 ];
 

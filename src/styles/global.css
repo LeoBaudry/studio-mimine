@@ -41,3 +41,31 @@
   -webkit-mask: var(--stamp-mask);
   mask: var(--stamp-mask);
 }
+
+/* Préloader : affiché seulement avec JS (voir Preloader.astro) */
+.js [data-preloader] {
+  display: flex;
+}
+
+/* Scrollbar native masquée : remplacée par ScrollCat.astro sur desktop */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sélection de texte aux couleurs du studio */
+::selection {
+  background: var(--color-mimine-acid);
+  color: var(--color-mimine-black);
+}
+
+/* Focus clavier (TAB) : contour acide en pointillés, décollé de l'élément */
+:focus-visible {
+  outline: 2px dashed var(--color-mimine-acid);
+  outline-offset: 4px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}

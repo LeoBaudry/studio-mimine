@@ -3,8 +3,17 @@ import type { AnimationInit } from './types';
 
 /* ------------------------------ Réglages ------------------------------ */
 const BADGE = {
-  /** temps de rattrapage du curseur (s) */
-  follow: 0.5,
+  /** lissage du suivi du curseur (s) : plus petit = plus nerveux */
+  follow: 0.12,
+  /**
+   * Vitesse max du badge (px/s) : il est séparé du curseur et le poursuit. Si la
+   * souris va plus vite, il se fait distancer puis la rattrape.
+   */
+  speed: 1400,
+  /** clignement des yeux : intervalle aléatoire (s), durée d'un battement (s) */
+  blink: { min: 1.8, max: 5.5, duration: 0.07 },
+  /** clic : le badge s'écrase, Mimine plisse les yeux */
+  press: { scale: 0.86, duration: 0.18 },
   /** espace entre deux lettres (unités du viewBox) */
   gap: 0.6,
   /**
@@ -71,24 +80,79 @@ export const initCursorBadge: AnimationInit = (scope, { reduceMotion }) => {
       cleanups.push(() => gsap.ticker.remove(render));
     }
 
-    if (!window.matchMedia('(pointer: fine)').matches) return;
-    const toX = gsap.quickTo(badge, 'x', { duration: BADGE.follow, ease: 'power3.out' });
-    const toY = gsap.quickTo(badge, 'y', { duration: BADGE.follow, ease: 'power3.out' });
+    // Clignement aléatoire (parfois double).
+    const eyes = [...badge.querySelectorAll<SVGPathElement>('[data-cat-eye]')];
+    let pressed = false;
+    const blink = gsap.delayedCall(1, function next() {
+      if (!pressed && eyes.length) {
+        const twice = Math.random() < 0.25;
+        gsap.to(eyes, {
+          scaleY: 0.1,
+          transformOrigin: '50% 60%',
+          duration: BADGE.blink.duration,
+          ease: 'power2.in',
+          yoyo: true,
+          repeat: twice ? 3 : 1,
+        });
+      }
+      blink.delay(gsap.utils.random(BADGE.blink.min, BADGE.blink.max)).restart(true);
+    });
+    cleanups.push(() => blink.kill());
 
-    // Le badge est centré en CSS : on le décale de (curseur - centre de la zone).
+    // Clic : écrasement + yeux plissés, puis rebond au relâchement.
+    const onDown = () => {
+      pressed = true;
+      gsap.to(badge, { scale: BADGE.press.scale, duration: BADGE.press.duration, ease: 'power3.out', overwrite: 'auto' });
+      gsap.to(eyes, { scaleY: 0.25, transformOrigin: '50% 60%', duration: 0.12, overwrite: true });
+    };
+    const onUp = () => {
+      if (!pressed) return;
+      pressed = false;
+      gsap.to(badge, { scale: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.4)', overwrite: 'auto' });
+      gsap.to(eyes, { scaleY: 1, duration: 0.3, delay: 0.1, ease: 'back.out(3)', overwrite: true });
+    };
+    zone.addEventListener('pointerdown', onDown);
+    zone.addEventListener('pointerup', onUp);
+    zone.addEventListener('pointerleave', onUp);
+    cleanups.push(() => {
+      zone.removeEventListener('pointerdown', onDown);
+      zone.removeEventListener('pointerup', onUp);
+      zone.removeEventListener('pointerleave', onUp);
+    });
+
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+
+    // Suivi du curseur à vitesse plafonnée (le badge est centré en CSS : on le
+    // décale de curseur - centre de la zone).
+    const target = { x: 0, y: 0 };
+    const pos = { x: 0, y: 0 };
+    const follow = () => {
+      const dx = target.x - pos.x;
+      const dy = target.y - pos.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 0.1) return;
+      const dt = gsap.ticker.deltaRatio(60) / 60;
+      const step = Math.min(dist * (1 - Math.exp(-dt / BADGE.follow)), BADGE.speed * dt);
+      pos.x += (dx / dist) * step;
+      pos.y += (dy / dist) * step;
+      gsap.set(badge, { x: pos.x, y: pos.y });
+    };
+    gsap.ticker.add(follow);
+
     const onMove = (event: PointerEvent) => {
       const rect = zone.getBoundingClientRect();
-      toX(event.clientX - rect.left - rect.width / 2);
-      toY(event.clientY - rect.top - rect.height / 2);
+      target.x = event.clientX - rect.left - rect.width / 2;
+      target.y = event.clientY - rect.top - rect.height / 2;
     };
     const onLeave = () => {
-      toX(0);
-      toY(0);
+      target.x = 0;
+      target.y = 0;
     };
 
     zone.addEventListener('pointermove', onMove);
     zone.addEventListener('pointerleave', onLeave);
     cleanups.push(() => {
+      gsap.ticker.remove(follow);
       zone.removeEventListener('pointermove', onMove);
       zone.removeEventListener('pointerleave', onLeave);
     });

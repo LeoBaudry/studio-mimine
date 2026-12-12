@@ -18,6 +18,7 @@ import { initStack } from './stack';
 import { initSnap } from './snap';
 import { initCursorBadge } from './cursor-badge';
 import { initFooter } from './footer';
+import { initExpandingRows } from './expanding-rows';
 
 const ANIMATIONS: AnimationInit[] = [
   initSplitTitles,
@@ -29,6 +30,7 @@ const ANIMATIONS: AnimationInit[] = [
   initImageTrail,
   initTopLogo,
   initStack,
+  initExpandingRows,
   initFooter,
   initSnap,
   initCursorBadge,

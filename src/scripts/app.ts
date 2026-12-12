@@ -12,24 +12,40 @@ import { initPageAnimations, killPageAnimations } from '@/scripts/animations';
 import { revealPage, setupPageTransition } from '@/scripts/animations/page-transition';
 import { disposeThreeScenes, mountThreeScenes } from '@/scripts/three';
 import { initNav, resetNav } from '@/components/Nav/nav';
+import { runPreloader } from '@/scripts/preloader';
+import { initScrollCat, setScrollCatVisible } from '@/scripts/scroll-cat';
 
 // --- Une seule fois, au premier chargement -----------------------------------
 initLenis();
 setupPageTransition();
 initNav();
+initScrollCat();
+
+// Préloader : seulement au premier chargement ; les animations de la page attendent sa sortie.
+let preloading: Promise<void> | null = runPreloader();
 
 // --- À chaque page (premier chargement compris) ------------------------------
-document.addEventListener('astro:page-load', () => {
+document.addEventListener('astro:page-load', async () => {
+  if (preloading) {
+    getLenis()?.stop();
+    await preloading;
+    preloading = null;
+    getLenis()?.start();
+  }
   getLenis()?.resize();
   initPageAnimations();
   void mountThreeScenes();
   resetNav();
   revealPage();
+  setScrollCatVisible(true);
 
   ScrollTrigger.refresh();
   // Les polices peuvent changer la hauteur des blocs : on recalcule une fois chargées.
   void document.fonts.ready.then(() => ScrollTrigger.refresh());
 });
+
+// --- Dès qu'une navigation commence : la scrollbar sort -----------------------
+document.addEventListener('astro:before-preparation', () => setScrollCatVisible(false));
 
 // --- Avant de remplacer l'ancienne page par la nouvelle ----------------------
 document.addEventListener('astro:before-swap', (event: TransitionBeforeSwapEvent) => {
@@ -43,6 +59,8 @@ document.addEventListener('astro:before-swap', (event: TransitionBeforeSwapEvent
     (name) => name === 'js' || name.startsWith('lenis'),
   );
   event.newDocument.documentElement.classList.add(...keep);
+  // Le préloader ne sert qu'au premier chargement.
+  event.newDocument.querySelector('[data-preloader]')?.remove();
 
   // Retour/avance du navigateur : Astro restaure la position, on n'y touche pas.
   if (event.navigationType !== 'traverse') scrollToTop();

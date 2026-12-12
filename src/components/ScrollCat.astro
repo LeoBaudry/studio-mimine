@@ -1,0 +1,23 @@
+---
+/**
+ * Scrollbar maison : une pastille avec la tête de Mimine qui descend le long du
+ * bord gauche (la scrollbar native est masquée dans global.css). Déplaçable à la
+ * souris. Desktop à pointeur fin uniquement ; entrée/sortie animées. Logique : src/scripts/scroll-cat.ts.
+ */
+import CatFace from '@/components/CatFace.astro';
+---
+
+<div
+  id="scroll-cat"
+  data-scroll-cat
+  class="pointer-events-none fixed top-0 bottom-0 left-1.5 z-[110] w-7"
+  aria-hidden="true"
+  transition:persist
+>
+  <div
+    data-scroll-cat-thumb
+    class="pointer-events-auto absolute top-2 left-0 grid h-9 w-7 cursor-grab touch-none place-items-center rounded-[3px] bg-mimine-acid text-mimine-black active:cursor-grabbing"
+  >
+    <CatFace class="w-5" />
+  </div>
+</div>

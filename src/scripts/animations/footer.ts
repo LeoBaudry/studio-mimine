@@ -9,6 +9,8 @@ const FOOTER = {
   heroScale: 0.55,
   /** remontée de la phrase (% de sa hauteur) */
   heroY: -45,
+  /** mobile : la phrase remonte moins (le panneau est moins haut) */
+  heroYMobile: -10,
   /** zoom de la photo pendant la montée du panneau */
   imageZoom: 1.08,
 };
@@ -19,7 +21,7 @@ const FOOTER = {
  * [data-footer-hero] rapetisse et le panneau [data-footer-panel] monte depuis le bas.
  * Sans animation : panneau visible d'office.
  */
-export const initFooter: AnimationInit = (scope, { reduceMotion }) => {
+export const initFooter: AnimationInit = (scope, { reduceMotion, isDesktop }) => {
   if (reduceMotion) return;
 
   scope.querySelectorAll<HTMLElement>('[data-footer]').forEach((footer) => {
@@ -45,7 +47,7 @@ export const initFooter: AnimationInit = (scope, { reduceMotion }) => {
         defaults: { ease: 'none' },
         scrollTrigger: { trigger: footer, start: 'top top', end: 'bottom bottom', scrub: true },
       })
-      .to(hero, { scale: FOOTER.heroScale, yPercent: FOOTER.heroY, transformOrigin: '50% 0%' }, 0)
+      .to(hero, { scale: FOOTER.heroScale, yPercent: isDesktop ? FOOTER.heroY : FOOTER.heroYMobile, transformOrigin: '50% 0%' }, 0)
       .fromTo(panel, { yPercent: 115 }, { yPercent: 0, ease: 'power2.out' }, 0)
       .to(image, { scale: FOOTER.imageZoom }, 0);
   });

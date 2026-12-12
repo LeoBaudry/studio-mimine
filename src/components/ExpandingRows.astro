@@ -1,0 +1,124 @@
+---
+/**
+ * Liste de rows qui s'ouvrent au scroll (Services, Projets).
+ * Animation : src/scripts/animations/expanding-rows.ts.
+ *
+ * Sans JS ou en mouvement réduit : rows empilées, toutes ouvertes à mi-hauteur,
+ * avec leur titre et leur texte. Desktop : la section est épinglée, une colonne à
+ * gauche reprend la row active. Mobile : chaque row s'ouvre en entrant à l'écran.
+ *
+ * Images de public/ : <img> classique (le composant <Image /> d'Astro n'optimise
+ * que les images importées depuis src/).
+ */
+import SectionTitle from '@/components/SectionTitle.astro';
+
+interface Item {
+  title: string;
+  text: string;
+  image?: string;
+}
+interface Props {
+  /** titre de section (facultatif : absent si la section précédente l'introduit déjà) */
+  title?: string;
+  items: Item[];
+}
+
+const { title, items } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section data-rows class="rows relative bg-mimine-black px-5 py-20 md:px-12 md:py-32">
+  <div class="rows__inner">
+    <!-- Colonne gauche : infos de la row active, changées dans des fentes -->
+    <aside class="rows__aside flex-col gap-6">
+      {title && <SectionTitle>{title}</SectionTitle>}
+      <div class="mt-auto">
+        <div class="relative h-[1.3em] overflow-hidden font-mono text-xs">
+          {items.map((_, i) => (
+            <span data-aside="num" class="absolute inset-0">
+              {pad(i + 1)} / {pad(items.length)}
+            </span>
+          ))}
+        </div>
+        <div class="relative mt-3 h-[2.2em] overflow-hidden text-4xl leading-[1.1] tracking-tight">
+          {items.map((item) => (
+            <span data-aside="name" class="absolute inset-0">
+              {item.title}
+            </span>
+          ))}
+        </div>
+        <div class="relative mt-4 h-[4.8em] overflow-hidden text-sm leading-[1.6] opacity-70">
+          {items.map((item) => (
+            <p data-aside="text" class="absolute inset-0 max-w-sm">
+              {item.text}
+            </p>
+          ))}
+        </div>
+      </div>
+    </aside>
+
+    {title && <SectionTitle class="rows__alt-title mb-8">{title}</SectionTitle>}
+
+    <ul data-rows-list class="rows__list flex flex-col gap-3">
+      {items.map((item, i) => (
+        <li data-row class="rows__row relative h-[45svh] overflow-hidden bg-mimine-smoke">
+          {item.image && (
+            <div data-row-media class="absolute inset-x-0 -top-[15%] h-[130%]">
+              <img
+                src={item.image}
+                alt=""
+                loading="lazy"
+                class="size-full object-cover brightness-[0.85]"
+              />
+            </div>
+          )}
+          <div class="absolute inset-x-4 top-4 flex items-baseline justify-between gap-4 font-mono text-xs uppercase">
+            <h3 class="bg-mimine-black px-2 py-1">{item.title}</h3>
+            <span class="bg-mimine-black px-2 py-1">{pad(i + 1)}</span>
+          </div>
+          <p class="rows__fallback-text absolute inset-x-4 bottom-4 max-w-md bg-mimine-black px-2 py-1 text-sm">
+            {item.text}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Desktop épinglé (classe posée par le script) : la section fait un écran,
+     les rows sont positionnées et découpées en JS (transform + clip-path). */
+  .rows:not(.is-pinned) .rows__aside,
+  .rows.is-pinned :global(.rows__alt-title),
+  .rows.is-pinned .rows__fallback-text {
+    display: none;
+  }
+  .rows.is-pinned {
+    height: 100svh;
+    overflow: hidden;
+    padding-block: 0;
+  }
+  .rows.is-pinned .rows__inner {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2rem;
+    height: 100%;
+    padding-block: 7rem 3rem;
+  }
+  .rows.is-pinned .rows__aside {
+    display: flex;
+    grid-column: span 4;
+  }
+  .rows.is-pinned .rows__list {
+    grid-column: span 8;
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+  }
+  .rows.is-pinned .rows__row {
+    position: absolute;
+    inset: 0 0 auto;
+    will-change: transform, clip-path;
+  }
+</style>

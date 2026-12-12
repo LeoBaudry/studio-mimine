@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionTitle from '@/components/SectionTitle.astro';
 import CatFace from '@/components/CatFace.astro';
+import ExpandingRows from '@/components/ExpandingRows.astro';
 import { SERVICES } from '@/data/fake';
 
 const photos = ['grumpy', 'lying', 'plant', 'wc', 'box'];
@@ -77,7 +78,7 @@ const section = 'relative bg-mimine-black';
       href="/miminotheque"
       data-cursor-zone
       aria-label="Ouvrir la Miminothèque, toutes les photos de Mimine"
-      class="absolute inset-0 z-10 md:cursor-none"
+      class="absolute inset-0 z-10"
     >
       <span
         data-cursor-badge
@@ -123,81 +124,8 @@ const section = 'relative bg-mimine-black';
       On dessine, on code et on lance chaque projet avec le même soin, sans template ni effet de
       mode, et avec le tempérament d’une chatte qui n’aime pas grand monde mais n’oublie personne.
     </p>
-    <!-- Les savoir-faire, en liste courte -->
-    <ul class="mt-8 md:mt-16 md:col-span-9 md:col-start-4">
-      {SERVICES.map((service) => (
-        <li class="service group grid gap-2 border-t border-mimine-cream/15 py-6 md:grid-cols-9 md:gap-8">
-          <h3 class="service__title flex items-center gap-3 text-xl tracking-tight md:col-span-4 md:text-3xl">
-            <!-- Trois moustaches au repos, qui se rassemblent en flèche au survol -->
-            <svg
-              class="service__icon size-7 shrink-0 text-mimine-acid"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <path class="whisker whisker--mid" d="M3 12H21" />
-              <path class="whisker whisker--top" d="M21 12L15 6" />
-              <path class="whisker whisker--bot" d="M21 12L15 18" />
-            </svg>
-            <span data-anim="lines">{service.title}</span>
-          </h3>
-          <p
-            data-anim="lines"
-            class="text-sm leading-relaxed opacity-70 md:col-span-5 md:text-base"
-          >
-            {service.text}
-          </p>
-        </li>
-      ))}
-    </ul>
   </section>
-</BaseLayout>
 
-<style>
-  /* Survol : les moustaches se rassemblent en flèche, le titre glisse (transform uniquement) */
-  .service__title > span {
-    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .service:hover .service__title > span {
-    transform: translateX(0.5rem);
-  }
-  .service__icon {
-    transition: transform 0.5s cubic-bezier(0.34, 1.8, 0.64, 1);
-  }
-  .service:hover .service__icon {
-    transform: translateX(6px);
-  }
-  .whisker {
-    transform-box: view-box;
-    vector-effect: non-scaling-stroke;
-    transition: transform 0.55s cubic-bezier(0.34, 1.6, 0.64, 1);
-  }
-  /* Repos : trois traits en éventail, comme des moustaches */
-  .whisker--mid {
-    transform-origin: 3px 12px;
-    transform: scaleX(0.55);
-  }
-  .whisker--top {
-    transform-origin: 21px 12px;
-    transform: translate(-8px, -2.5px) rotate(-30deg);
-  }
-  .whisker--bot {
-    transform-origin: 21px 12px;
-    transform: translate(-8px, 2.5px) rotate(30deg);
-  }
-  .service:hover .whisker {
-    transform: none;
-  }
-  /* Les pointes arrivent juste après le trait central : effet de claquement */
-  .service:hover .whisker--top,
-  .service:hover .whisker--bot {
-    transition-delay: 0.06s;
-  }
-  /* Au départ de la souris, les moustaches frémissent avant de se rouvrir */
-  .service:not(:hover) .whisker--mid {
-    transition-delay: 0.05s;
-  }
-</style>
+  <!-- Les savoir-faire, un par un : rows qui s'ouvrent au scroll (épinglé sur desktop) -->
+  <ExpandingRows items={SERVICES} />
+</BaseLayout>

@@ -2,13 +2,13 @@ import { gsap } from '@/scripts/gsap';
 import type { AnimationInit } from './types';
 
 /* ------------------------------ Réglages ------------------------------ */
-const TRAIL = {
+export const TRAIL = {
   /** distance (px) parcourue par la souris entre deux images */
   distance: 110,
   /** délai avant l'apparition (s) */
   delay: 0.12,
   /** nombre max d'images affichées : au-delà, la plus ancienne sort tout de suite */
-  max: 6,
+  max: 8,
   /** temps pendant lequel une image reste en place (s) */
   hold: 1,
   /** apparition : volet qui s'ouvre du bas vers le haut */
@@ -51,20 +51,40 @@ export const initImageTrail: AnimationInit = (scope, { reduceMotion }) => {
       });
     };
 
+    // Avec un badge qui suit la souris (cursor-badge.ts) : les images naissent sous le
+    // badge, pas sous le curseur. Sa vitesse est plafonnée pour garder la traînée pleine.
+    const badge = window.matchMedia('(pointer: fine)').matches
+      ? zone.querySelector<HTMLElement>('[data-cursor-badge]')
+      : null;
+    let badgeAt = { x: 0, y: 0 };
+    const followBadge = () => {
+      if (!badge) return;
+      const x = Number(gsap.getProperty(badge, 'x'));
+      const y = Number(gsap.getProperty(badge, 'y'));
+      if (x === badgeAt.x && y === badgeAt.y) return; // immobile : rien à semer
+      badgeAt = { x, y };
+      spawn(zone.clientWidth / 2 + x, zone.clientHeight / 2 + y);
+    };
+    if (badge) {
+      gsap.ticker.add(followBadge);
+      cleanups.push(() => gsap.ticker.remove(followBadge));
+    }
+
+    const toLocal = (clientX: number, clientY: number) => {
+      const rect = zone.getBoundingClientRect();
+      spawn(clientX - rect.left, clientY - rect.top);
+    };
     const onMove = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') return; // géré par onTouch
-      spawn(event.clientX, event.clientY);
+      if (badge || event.pointerType === 'touch') return; // badge ou onTouch
+      toLocal(event.clientX, event.clientY);
     };
     // Au doigt : les images suivent le glissé, sans bloquer le scroll.
     const onTouch = (event: TouchEvent) => {
       const touch = event.touches[0];
-      if (touch) spawn(touch.clientX, touch.clientY);
+      if (touch) toLocal(touch.clientX, touch.clientY);
     };
 
-    const spawn = (clientX: number, clientY: number) => {
-      const rect = zone.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
+    const spawn = (x: number, y: number) => {
       if (last && Math.hypot(x - last.x, y - last.y) < TRAIL.distance) return;
       last = { x, y };
 
@@ -101,7 +121,9 @@ export const initImageTrail: AnimationInit = (scope, { reduceMotion }) => {
       shown.push(entry);
     };
 
-    const onLeave = () => (last = null);
+    const onLeave = () => {
+      if (!badge) last = null;
+    };
 
     zone.addEventListener('pointermove', onMove);
     zone.addEventListener('pointerleave', onLeave);

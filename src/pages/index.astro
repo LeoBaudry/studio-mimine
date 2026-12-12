@@ -1,0 +1,29 @@
+---
+/**
+ * PAGE DE TEST TECHNIQUE — aucun design, à remplacer par la vraie page d'accueil.
+ * Vérifie : SplitText, ScrollTrigger, Lenis, transition de page, Three.js à la demande.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Studio Mimine — test">
+  <main>
+    <section class="min-h-svh p-8">
+      <h1 data-anim="split" class="text-5xl">
+        Test SplitText : ce titre apparaît mot par mot.
+      </h1>
+      <a href="/transition" class="underline">
+        Tester la transition de page
+      </a>
+    </section>
+
+    <section class="min-h-svh p-8">
+      <p data-anim="reveal">Test ScrollTrigger : ce bloc apparaît au défilement.</p>
+    </section>
+
+    <section class="min-h-svh p-8">
+      <p>Test Three.js (chargé uniquement sur cette page) :</p>
+      <div data-three="demo" class="h-80 w-80"></div>
+    </section>
+  </main>
+</BaseLayout>

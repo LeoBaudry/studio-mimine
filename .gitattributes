@@ -1,0 +1,17 @@
+# Force LF dans le dépôt et sur toutes les machines (Windows compris)
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.glb binary
+*.gltf binary
+*.hdr binary
+*.mp4 binary
+*.webm binary

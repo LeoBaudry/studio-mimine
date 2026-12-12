@@ -1,0 +1,17 @@
+---
+/**
+ * Rideau de transition entre les pages, animé par
+ * src/scripts/animations/page-transition.ts.
+ * transition:persist le garde dans le DOM d'une page à l'autre.
+ * L'état initial est en `transform` inline (et non en classe Tailwind `scale-y-0`,
+ * qui utilise la propriété CSS `scale` et se cumulerait avec le transform de GSAP).
+ */
+---
+
+<div
+  id="page-transition"
+  class="pointer-events-none fixed inset-0 z-[100] bg-black"
+  style="transform: scaleY(0)"
+  aria-hidden="true"
+  transition:persist
+></div>

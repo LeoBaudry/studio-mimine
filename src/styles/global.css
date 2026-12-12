@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+
+/*
+ * Charte graphique de Studio Mimine — À REMPLIR.
+ * Chaque variable déclarée dans @theme génère les utilitaires Tailwind correspondants.
+ * Exemples de syntaxe (non actifs) :
+ *   --color-mimine-xxx: #000000;   → bg-mimine-xxx, text-mimine-xxx…
+ *   --font-display: 'Ma Police', sans-serif;   → font-display
+ * Les @font-face pointeront vers les fichiers de public/fonts/.
+ */
+@theme {
+}
+
+/* Technique (pas du design) : évite le flash du titre avant le découpage SplitText. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-anim='split'] {
+    visibility: hidden;
+  }
+}

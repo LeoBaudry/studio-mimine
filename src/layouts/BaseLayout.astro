@@ -1,0 +1,40 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import PageTransition from '@/components/PageTransition.astro';
+import '@/styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Studio Mimine, agence de communication.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <!-- Polices : précharger ici les .woff2 de public/fonts/, par ex.
+    <link rel="preload" href="/fonts/xxx.woff2" as="font" type="font/woff2" crossorigin /> -->
+    <title>{title}</title>
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+
+    <ClientRouter />
+  </head>
+  <body>
+    <slot />
+    <PageTransition />
+
+    <script>
+      import '@/scripts/app';
+    </script>
+  </body>
+</html>

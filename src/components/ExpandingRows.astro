@@ -7,15 +7,16 @@
  * avec leur titre et leur texte. Desktop : la section est épinglée, une colonne à
  * gauche reprend la row active. Mobile : chaque row s'ouvre en entrant à l'écran.
  *
- * Images de public/ : <img> classique (le composant <Image /> d'Astro n'optimise
- * que les images importées depuis src/).
+ * Images : photos de src/assets/ (data/photos.ts), optimisées par <Photo>.
  */
+import type { ImageMetadata } from 'astro';
 import SectionTitle from '@/components/SectionTitle.astro';
+import Photo from '@/components/Photo.astro';
 
 interface Item {
   title: string;
   text: string;
-  image?: string;
+  image?: ImageMetadata;
   /** desktop : point de la photo gardé visible (object-position), ex. '50% 25%' pour la tête */
   position?: string;
 }
@@ -73,9 +74,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <li data-row class="rows__row relative h-[45svh] overflow-hidden bg-mimine-smoke">
           {item.image && (
             <div data-row-media class="absolute inset-x-0 -top-[15%] h-[130%]">
-              <img
+              <Photo
                 src={item.image}
                 alt=""
+                sizes="100vw"
                 loading="lazy"
                 style={item.position ? `--pos: ${item.position}` : undefined}
                 class="size-full object-cover brightness-[0.85] md:object-[var(--pos,50%_50%)]"

@@ -2,6 +2,8 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionTitle from '@/components/SectionTitle.astro';
 import RollLink from '@/components/RollLink.astro';
+import Photo from '@/components/Photo.astro';
+import { photo } from '@/data/photos';
 
 const email = 'bonjour@studio-mimine.fr';
 const field =
@@ -9,14 +11,19 @@ const field =
 const label = 'grid gap-2 font-mono text-xs uppercase';
 ---
 
-<BaseLayout title="Contact, Studio Mimine">
+<BaseLayout
+  title="Contact, Studio Mimine"
+  description="Un projet, une question ? Écrivez à Studio Mimine ou passez au studio, à Montbéliard."
+>
   <!-- Écran partagé : photo collante à gauche, texte + formulaire à droite -->
   <section class="relative grid bg-mimine-black md:min-h-svh md:grid-cols-2">
     <!-- Photo de Mimine, avec l'adresse posée dessus -->
     <div class="relative h-[60svh] p-3 md:sticky md:top-0 md:h-svh md:p-6">
       <div class="relative size-full overflow-hidden rounded-[3px]">
-        <img
-          src="/img/mimine/box.webp"
+        <Photo
+          src={photo('mimine-5')}
+          sizes="(min-width: 768px) 50vw, 100vw"
+          loading="eager"
           alt="Mimine sur une boîte, sur un parquet"
           class="size-full object-cover brightness-[0.85]"
         />
@@ -48,22 +55,26 @@ const label = 'grid gap-2 font-mono text-xs uppercase';
           >
             {email}
           </a>
-          <button
-            type="button"
-            data-copy={email}
-            class="shrink-0 font-mono text-xs uppercase opacity-60 transition-opacity hover:opacity-100"
-          >
-            [ Copier l’adresse ]
-          </button>
-          <!-- Tampon affiché après la copie (copy.ts) -->
-          <span
-            data-copy-stamp
-            aria-hidden="true"
-            class="pointer-events-none absolute top-1/2 left-1/2 rounded-[3px] border-2 border-mimine-acid bg-mimine-black px-6 py-3 font-mono text-2xl whitespace-nowrap text-mimine-acid uppercase opacity-0 md:border-4 md:px-8 md:py-4 md:text-4xl"
-          >
-            Copié !
-          </span>
-          <span data-copy-status class="sr-only" aria-live="polite"></span>
+          <div class="flex items-center gap-3 font-mono text-xs uppercase">
+            <button
+              type="button"
+              data-copy={email}
+              class="shrink-0 text-mimine-cream/60 uppercase transition-colors hover:text-mimine-acid"
+            >
+              [ Copier l’adresse ]
+            </button>
+            <!-- Indicateur après la copie : monte dans sa fente, puis ressort (copy.ts) -->
+            <span class="block overflow-hidden" aria-hidden="true">
+              <span
+                data-copy-done
+                class="block text-mimine-acid"
+                style="transform: translateY(110%)"
+              >
+                Copié
+              </span>
+            </span>
+            <span data-copy-status class="sr-only" aria-live="polite"></span>
+          </div>
         </div>
       </div>
 

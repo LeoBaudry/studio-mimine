@@ -10,27 +10,97 @@ import '@fontsource-variable/dm-sans';
 import '@fontsource/dm-mono/400.css';
 import '@fontsource/dm-mono/500.css';
 import '@/styles/global.css';
+// Polices préchargées : le navigateur les récupère dès le <head>, sans attendre de les
+// découvrir dans le CSS (sinon le texte du préloader apparaît avec un léger retard).
+import dmSansUrl from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import dmMonoUrl from '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2?url';
 
 interface Props {
   title: string;
+  /** résumé de la page (résultats de recherche, aperçus des liens) : ~150 caractères */
   description?: string;
+  /** image d'aperçu des liens (chemin dans public/, 1200 × 630) */
+  image?: string;
+  /** true : page exclue des moteurs de recherche (404) */
+  noindex?: boolean;
+  /** page nue (404) : ni menu, ni logo, ni scrollbar Mimine, ni footer */
+  bare?: boolean;
 }
 
-const { title, description = 'Studio Mimine, studio de communication.' } = Astro.props;
+const {
+  title,
+  description = 'Studio Mimine, petit studio de communication à Montbéliard : identité visuelle, web, print et réseaux sociaux.',
+  image = '/og.jpg',
+  noindex = false,
+  bare = false,
+} = Astro.props;
+
+// Liens absolus (site défini dans astro.config.mjs)
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image, Astro.site);
+const SITE_NAME = 'Studio Mimine';
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE_NAME,
+  url: new URL('/', Astro.site).href,
+  logo: new URL('/icon-512.png', Astro.site).href,
+  email: 'bonjour@studio-mimine.fr',
+};
 ---
 
 <!doctype html>
-<html lang="fr" transition:animate="none">
+<html lang="fr" class:list={{ bare }} transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+
+    <!-- Icônes (générées par scripts/generate-icons.mjs) -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#1d1b18" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- Aperçus des liens partagés (Open Graph : réseaux, messageries ; Twitter/X) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logo Studio Mimine et photo de Mimine, la mascotte" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+    <link rel="preload" href={dmSansUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={dmMonoUrl} as="font" type="font/woff2" crossorigin />
 
     <script is:inline>
-      document.documentElement.classList.add('js');
+      // `js` : le CSS sait que le JS tourne. `no-preloader` : le préloader ne joue qu'à la
+      // première arrivée dans l'onglet ou au rechargement (pas en tapant une adresse,
+      // ni en revenant en arrière depuis un autre site).
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        try {
+          const nav = performance.getEntriesByType('navigation')[0];
+          const seen = sessionStorage.getItem('mimine-vu');
+          if (seen && nav && nav.type !== 'reload') root.classList.add('no-preloader');
+          sessionStorage.setItem('mimine-vu', '1');
+        } catch {
+          // stockage indisponible (navigation privée stricte) : préloader à chaque fois
+        }
+      })();
     </script>
 
     <ClientRouter />
@@ -42,9 +112,9 @@ const { title, description = 'Studio Mimine, studio de communication.' } = Astro
 
     <!-- #main : réduit en carte par le menu -->
     <main id="main" class="bg-mimine-black">
-      <TopLogo />
+      {!bare && <TopLogo />}
       <slot />
-      <Footer />
+      {!bare && <Footer />}
     </main>
 
     <PageTransition />

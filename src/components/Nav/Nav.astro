@@ -4,6 +4,7 @@
  * transition:persist : le menu survit aux navigations, son état est remis à zéro
  * sur astro:page-load.
  */
+import Photo from '@/components/Photo.astro';
 import { NAV_PAGES } from './pages';
 ---
 
@@ -18,9 +19,13 @@ import { NAV_PAGES } from './pages';
   >
     <!-- Icône : deux traits qui se croisent en X à l'ouverture -->
     <span class="relative block h-2.5 w-5" aria-hidden="true">
-      <span data-nav-line class="absolute top-0 left-0 h-0.5 w-full origin-center bg-current"
+      <span
+        data-nav-line
+        class="absolute top-0 left-0 h-0.5 w-full origin-center bg-current"
       ></span>
-      <span data-nav-line class="absolute bottom-0 left-0 h-0.5 w-full origin-center bg-current"
+      <span
+        data-nav-line
+        class="absolute bottom-0 left-0 h-0.5 w-full origin-center bg-current"
       ></span>
     </span>
     <span
@@ -39,17 +44,50 @@ import { NAV_PAGES } from './pages';
   <div id="nav-panel" data-nav-panel hidden>
     <div data-nav-bg class="fixed inset-0 z-[80] bg-mimine-acid"></div>
 
-    <nav aria-label="Principal" class="fixed inset-x-0 top-0 z-[90] h-[56svh] md:h-[76svh]">
-      <!-- Mobile : cartes horizontales empilées. Desktop : cartes verticales côte à côte. -->
-      <ul class="flex h-full flex-col justify-end gap-2 px-[6vw] pt-20 pb-3 md:flex-row md:items-end md:justify-center md:gap-5 md:px-4 md:pb-6">
+    <nav aria-label="Principal" class="fixed inset-x-0 top-0 z-[90] h-[72svh] md:h-[76svh]">
+      <!-- Mobile : indication qu'on peut faire défiler les cartes (barre = part visible) -->
+      <!-- Entrée/sortie : le mot monte dans son masque, la ligne se déroule (nav.ts) -->
+      <div
+        aria-hidden="true"
+        class="absolute top-5 left-5 flex h-11 flex-col justify-center gap-1.5 font-mono text-xs text-mimine-black uppercase md:hidden"
+      >
+        <span class="block overflow-hidden">
+          <span data-nav-hint-label class="block">
+            Glisser
+          </span>
+        </span>
+        <span
+          data-nav-hint-track
+          class="relative block h-0.5 w-16 overflow-hidden bg-mimine-black/20"
+        >
+          <span data-nav-hint-thumb class="absolute inset-0 block bg-mimine-black"></span>
+        </span>
+      </div>
+      <!-- Cartes verticales côte à côte. Mobile : bandeau qui défile de gauche à droite,
+           calé sur chaque carte (data-lenis-prevent : défilement natif). -->
+      <ul
+        data-nav-list
+        data-lenis-prevent
+        class="nav-list flex h-full touch-pan-x snap-x snap-mandatory scroll-px-[6vw] items-end gap-3 overflow-x-auto overscroll-contain px-[6vw] pt-20 pb-3 md:justify-center md:gap-5 md:overflow-visible md:px-4 md:pb-6"
+      >
         {NAV_PAGES.map((page) => (
-          <li data-nav-card data-href={page.href} class="nav-ticket min-h-0 flex-1 md:h-full md:w-[22vw] md:max-w-60 md:flex-none">
+          <li
+            data-nav-card
+            data-href={page.href}
+            class="nav-ticket h-full w-[62vw] shrink-0 snap-start md:w-[22vw] md:max-w-60"
+          >
             <a href={page.href} class="nav-card stamp relative block h-full">
               <span data-nav-plate class="absolute inset-0 bg-mimine-smoke" />
               <span data-nav-content class="absolute inset-0">
-                <img src={page.image} alt="" class="absolute inset-0 size-full object-cover" />
+                <Photo
+                  src={page.image}
+                  alt=""
+                  sizes="(min-width: 768px) 240px, 62vw"
+                  loading="eager"
+                  class="absolute inset-0 size-full object-cover"
+                />
                 <span class="absolute top-4 left-4 flex items-start gap-2">
-                  <span class="bg-mimine-black px-2 py-1 text-lg leading-none font-black text-mimine-cream uppercase md:rotate-180 md:px-1 md:py-2 md:text-3xl md:[writing-mode:vertical-rl]">
+                  <span class="rotate-180 bg-mimine-black px-1 py-2 text-2xl leading-none font-black text-mimine-cream uppercase [writing-mode:vertical-rl] md:text-3xl">
                     {page.title}
                   </span>
                 </span>
@@ -95,6 +133,14 @@ import { NAV_PAGES } from './pages';
       drop-shadow(-1.5px 0 0 var(--color-mimine-cream))
       drop-shadow(0 1.5px 0 var(--color-mimine-cream))
       drop-shadow(0 -1.5px 0 var(--color-mimine-cream));
+  }
+  /* Bandeau mobile : barre de défilement masquée (le calage et la carte coupée à droite
+     suffisent à montrer qu'on peut faire défiler). */
+  .nav-list {
+    scrollbar-width: none;
+  }
+  .nav-list::-webkit-scrollbar {
+    display: none;
   }
   [data-nav-flip-layer] > [data-nav-plate] {
     border-radius: 0;

@@ -1,0 +1,40 @@
+---
+/**
+ * Photo optimisée : <Picture> d'Astro avec les réglages du site (AVIF, repli WebP,
+ * plusieurs largeurs). Les attributs (class, data-*, loading, fetchpriority…) vont sur
+ * le <img>, que les animations et le WebGL lisent comme avant. Le <picture> est en
+ * `display: contents` : il ne gêne pas la mise en page (size-full, absolute…).
+ *
+ * `sizes` : largeur d'affichage de la photo, pour que le navigateur choisisse le bon
+ * fichier (ex. « (min-width: 768px) 50vw, 100vw »). Par défaut : toute la largeur.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'sizes' | 'width' | 'height'> & {
+  src: ImageMetadata;
+  alt: string;
+  sizes?: string;
+  /** largeurs générées (celles qui dépassent l'original sont ignorées) */
+  widths?: number[];
+  quality?: number;
+};
+
+const WIDTHS = [480, 800, 1200, 1600, 2400];
+
+// quality : facultatif, sinon les réglages par format de astro.config.mjs (WebP 75, AVIF 50).
+const { src, widths = WIDTHS, sizes = '100vw', quality, ...rest } = Astro.props;
+const usable = widths.filter((width) => width < src.width);
+---
+
+<Picture
+  {...rest}
+  src={src}
+  widths={[...usable, src.width]}
+  sizes={sizes}
+  quality={quality}
+  formats={['avif', 'webp']}
+  fallbackFormat="webp"
+  pictureAttributes={{ class: 'contents' }}
+/>

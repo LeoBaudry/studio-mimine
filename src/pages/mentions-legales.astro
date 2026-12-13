@@ -1,14 +1,81 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Section from '@/components/Section.astro';
+import PageIntro from '@/components/PageIntro.astro';
+import SectionTitle from '@/components/SectionTitle.astro';
+
+/** Informations de l'équipe. */
+const INFOS = {
+  equipe: 'Andréa, Arthur et Léo',
+  publication: 'Léo',
+  hebergeur:
+    'Infomaniak Network SA, rue Eugène-Marziano 25, 1227 Les Acacias (Genève), Suisse. infomaniak.com',
+  photos: 'Léo',
+};
+const email = 'bonjour@studio-mimine.fr';
 ---
 
-<BaseLayout title="Mentions légales — Studio Mimine">
-  <Section>
-    <h1 class="text-6xl font-black uppercase md:text-8xl">Mentions légales</h1>
-    <p class="mt-8 max-w-2xl">
-      Studio Mimine est un studio fictif créé dans le cadre de la SAÉ 501 du BUT MMI, IUT de
-      Montbéliard. Les projets, clients et coordonnées présentés sont fictifs.
-    </p>
-  </Section>
+<BaseLayout
+  title="Mentions légales, Studio Mimine"
+  description="Mentions légales de Studio Mimine, studio fictif réalisé pour la SAÉ 501 du BUT MMI de l’IUT de Montbéliard."
+>
+  <PageIntro label="Informations légales" title="Mentions légales">
+    Studio Mimine est un studio fictif, imaginé pour un projet étudiant. Les projets, clients et
+    coordonnées présentés sur ce site sont fictifs.
+  </PageIntro>
+
+  <section class="relative bg-mimine-black px-5 pb-32 md:px-12 md:pb-40">
+    {[
+      {
+        title: 'Projet',
+        body: `Site réalisé dans le cadre de la SAÉ 501 du BUT Métiers du multimédia et de l’internet (MMI), IUT de Montbéliard, 4 place Tharradin, 25200 Montbéliard.`,
+      },
+      { title: 'Équipe', body: INFOS.equipe },
+      { title: 'Responsable de la publication', body: INFOS.publication },
+      { title: 'Hébergement', body: INFOS.hebergeur },
+      { title: 'Contact', body: email, href: `mailto:${email}`, note: '(adresse fictive)' },
+      {
+        title: 'Photos et contenus',
+        body: `Photos de Mimine : ${INFOS.photos}. Textes, logo et visuels : équipe Studio Mimine. Toute reproduction sans accord est interdite.`,
+      },
+      {
+        title: 'Polices',
+        body: 'DM Sans et DM Mono, distribuées sous licence SIL Open Font License 1.1, hébergées sur ce site.',
+      },
+      {
+        title: 'Données personnelles',
+        body: 'Le formulaire de contact n’est pas relié à un service d’envoi : aucune donnée saisie n’est transmise ni conservée. Le site ne dépose aucun cookie et n’utilise aucun outil de mesure d’audience.',
+      },
+    ].map(
+      ({
+        title,
+        body,
+        href,
+        note,
+      }: {
+        title: string;
+        body: string;
+        href?: string;
+        note?: string;
+      }) => (
+        <div
+          data-anim="reveal"
+          class="grid gap-4 border-t border-mimine-cream/15 py-8 md:grid-cols-12 md:gap-8 md:py-10"
+        >
+          <div class="md:col-span-4">
+            <SectionTitle>{title}</SectionTitle>
+          </div>
+          <p class="max-w-3xl text-lg leading-snug tracking-tight md:col-span-8 md:text-2xl">
+            {href ? (
+              <a href={href} class="transition-colors hover:text-mimine-acid">
+                {body}
+              </a>
+            ) : (
+              body
+            )}
+            {note && <span class="opacity-60"> {note}</span>}
+          </p>
+        </div>
+      ),
+    )}
+  </section>
 </BaseLayout>

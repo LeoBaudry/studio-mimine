@@ -5,6 +5,8 @@
  * monte avec les infos. Animation : src/scripts/animations/footer.ts.
  */
 import CatFace from '@/components/CatFace.astro';
+import Photo from '@/components/Photo.astro';
+import { photo } from '@/data/photos';
 import RollLink from '@/components/RollLink.astro';
 import { NAV_PAGES } from '@/components/Nav/pages';
 
@@ -14,8 +16,8 @@ const isHome = Astro.url.pathname === '/';
 <footer data-footer class="relative h-[230svh] overflow-clip bg-mimine-black">
   <div data-footer-stage class="sticky top-0 h-svh overflow-hidden">
     <div data-footer-image class="absolute inset-x-0 -top-[15%] h-[130%]">
-      <img
-        src="/img/mimine/footer.webp"
+      <Photo
+        src={photo('mimine-42')}
         alt="Mimine en gros plan"
         loading="lazy"
         class="size-full object-cover brightness-[0.6]"

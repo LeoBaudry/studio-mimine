@@ -4,16 +4,21 @@ import SectionTitle from '@/components/SectionTitle.astro';
 import CatFace from '@/components/CatFace.astro';
 import ExpandingRows from '@/components/ExpandingRows.astro';
 import RollLink from '@/components/RollLink.astro';
+import Photo from '@/components/Photo.astro';
 import { SERVICES } from '@/data/fake';
+import { MIMINOTHEQUE, photo } from '@/data/photos';
 
-const photos = ['grumpy', 'lying', 'plant', 'wc', 'box'];
-/** modèles de la traînée (copiés par le script, jamais affichés eux-mêmes) */
-const trail = photos.map((name) => `/img/mimine/${name}.webp`);
+/** modèles de la traînée : toutes les photos de la Miminothèque (copiés par le script,
+ * jamais affichés eux-mêmes) */
+const trail = MIMINOTHEQUE.map(({ name }) => photo(name));
 const ring = 'Ouvrir la Miminothèque';
 const section = 'relative bg-mimine-black';
 ---
 
-<BaseLayout title="Studio Mimine, studio de communication">
+<BaseLayout
+  title="Studio Mimine, studio de communication"
+  description="Petit studio de communication installé à Montbéliard : identités, sites et campagnes pour les marques qui préfèrent marquer les esprits."
+>
   <!-- Hero : image plein écran qui dépasse largement en bas, parallaxe -->
   <section class="relative h-[135svh] overflow-hidden">
     <div
@@ -22,9 +27,10 @@ const section = 'relative bg-mimine-black';
       data-start="top top"
       class="absolute inset-x-0 top-0 h-full md:h-[120%]"
     >
-      <img
-        src="/img/mimine/hero.webp"
+      <Photo
+        src={photo('mimine-41')}
         alt="Mimine, la mascotte du studio, allongée sur un plaid"
+        loading="eager"
         fetchpriority="high"
         class="size-full object-cover object-[85%_50%] md:object-center"
       />
@@ -61,10 +67,12 @@ const section = 'relative bg-mimine-black';
 
   <!-- Mimine : traînée d'images + badge qui suit le curseur, clic = Miminothèque -->
   <section data-snap data-stack data-trail class:list={[section, 'h-svh overflow-hidden']}>
-    <div class="absolute inset-0 z-0">
+    <div data-trail-layer class="absolute inset-0 z-0">
       {trail.map((src) => (
-        <img
+        <Photo
           data-trail-img
+          sizes="(min-width: 768px) 192px, 144px"
+          widths={[240, 480]}
           src={src}
           alt=""
           loading="lazy"

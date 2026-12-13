@@ -43,11 +43,11 @@
 }
 
 /* Préloader : affiché seulement avec JS (voir Preloader.astro) */
-.js [data-preloader] {
+.js:not(.no-preloader) [data-preloader] {
   display: flex;
 }
 /* Pas de scroll tant que le préloader est là (retiré du DOM à sa sortie) */
-html.js:has([data-preloader]) {
+html.js:not(.no-preloader):has([data-preloader]) {
   overflow: clip;
 }
 
@@ -72,4 +72,32 @@ html::-webkit-scrollbar {
 }
 :focus:not(:focus-visible) {
   outline: none;
+}
+
+/* Menu ouvert (nav.ts) : la page derrière ne défile plus, ni à la molette ni au doigt */
+html.nav-open {
+  overflow: hidden;
+}
+
+/* Volet de transition (PageTransition.astro) : sous l'écran. Chargement complet sans
+   préloader (adresse tapée, lien venu d'ailleurs) : il couvre déjà la page au premier
+   affichage, puis repart par le haut (page-transition.ts). */
+#page-transition {
+  transform: translateY(100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js.no-preloader #page-transition {
+    transform: none;
+  }
+}
+
+/* Page nue (404, BaseLayout `bare`) : le menu et la scrollbar Mimine, persistants, sont masqués */
+html.bare #site-nav,
+html.bare #scroll-cat {
+  display: none;
+}
+
+/* Miminothèque : la loupe qui suit la souris remplace le curseur (zoom-cursor.ts) */
+html.has-zoom-cursor [data-zoom] {
+  cursor: none;
 }

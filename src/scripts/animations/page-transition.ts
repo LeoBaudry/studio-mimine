@@ -1,31 +1,28 @@
 /**
  * Transition de page GSAP branchée sur les événements de ClientRouter :
- * - astro:before-preparation : le volet acide monte et couvre l'écran PENDANT le
- *   chargement de la page suivante (on enveloppe event.loader), avec la tête de
- *   Mimine qui cligne des yeux et le nom de la page d'arrivée ;
+ * - astro:before-preparation : le volet noir monte du bas et couvre l'écran PENDANT le
+ *   chargement de la page suivante (on enveloppe event.loader) ;
  * - astro:page-load : app.ts appelle revealPage(), le volet repart par le haut.
+ * Chargement complet sans préloader (adresse tapée dans la barre) : le navigateur quitte
+ * la page sans que le site puisse l'animer ; le volet couvre donc déjà la nouvelle page
+ * (CSS, html.no-preloader) et ne joue que sa sortie.
+ * Parallaxe : la page qui part remonte moins vite que le volet qui la couvre, la page
+ * qui arrive monte depuis un peu plus bas pendant que le volet s'en va. La tête de
+ * Mimine au centre glisse aussi moins vite que le volet.
  * Les animations natives de view transitions sont coupées (transition:animate="none").
- * Uniquement transform (et l'échelle des yeux).
+ * Uniquement transform, jamais de fondu.
  */
-import { gsap } from '@/scripts/gsap';
+import { gsap, ScrollTrigger } from '@/scripts/gsap';
 import { prefersReducedMotion } from '@/scripts/motion';
-import { NAV_PAGES } from '@/components/Nav/pages';
 
 /* ------------------------------ Réglages ------------------------------ */
 const TRANSITION = {
-  cover: { duration: 0.7, ease: 'expo.inOut' },
-  reveal: { duration: 0.8, ease: 'expo.inOut' },
-  /** tête et nom de page : arrivée pendant la montée du volet */
-  content: { duration: 0.6, ease: 'expo.out', delay: 0.3 },
-  /** clignement des yeux pendant le chargement */
-  blink: { close: 0.12, open: 0.2, every: 0.9 },
-};
-
-/** Nom affiché pour chaque adresse (menu + pages hors menu). */
-const NAMES: Record<string, string> = {
-  ...Object.fromEntries(NAV_PAGES.map((page) => [page.href, page.title])),
-  '/miminotheque': 'Miminothèque',
-  '/mentions-legales': 'Mentions légales',
+  cover: { duration: 0.75, ease: 'expo.inOut' },
+  reveal: { duration: 0.85, ease: 'expo.inOut' },
+  /** parallaxe des pages : décalage de la page qui part / qui arrive (part de l'écran) */
+  page: 0.3,
+  /** parallaxe : retard de la tête sur le volet (part de la hauteur d'écran) */
+  parallax: 0.4,
 };
 /* ---------------------------------------------------------------------- */
 
@@ -33,38 +30,44 @@ const NAMES: Record<string, string> = {
 export const SKIP_CURTAIN = 'skip-curtain';
 
 let covered = false;
-let blink: gsap.core.Timeline | null = null;
 
 const parts = () => {
   const el = document.getElementById('page-transition');
-  return {
-    el,
-    face: el?.querySelector<HTMLElement>('[data-transition-face]') ?? null,
-    label: el?.querySelector<HTMLElement>('[data-transition-label]') ?? null,
-    eyes: el ? [...el.querySelectorAll<SVGPathElement>('[data-cat-eye]')] : [],
-  };
+  return { el, face: el?.querySelector<HTMLElement>('[data-transition-face]') ?? null };
 };
 
-function coverPage(to: URL): Promise<void> {
-  const { el, face, label, eyes } = parts();
+/** Décalage de la tête (px) : à l'opposé du volet, pour qu'elle bouge moins vite. */
+const lag = (direction: 1 | -1) => direction * TRANSITION.parallax * window.innerHeight;
+
+const getMain = () => document.getElementById('main');
+
+/**
+ * Sections épinglées (position fixed) : une fois <main> transformé, « fixed » se repère
+ * sur <main> et plus sur l'écran. On les recale là où elles sont vues (même astuce que
+ * le menu, propriété CSS translate). La page part ensuite : rien à remettre.
+ */
+function holdPinned(main: HTMLElement) {
+  const visibleTop = -main.getBoundingClientRect().top;
+  ScrollTrigger.getAll()
+    .map((trigger) => trigger.pin)
+    .filter((pin): pin is HTMLElement => !!pin && getComputedStyle(pin).position === 'fixed')
+    .forEach((pin) => (pin.style.translate = `0 ${visibleTop}px`));
+}
+
+function coverPage(): Promise<void> {
+  const { el, face } = parts();
   if (!el) return Promise.resolve();
   covered = true;
-  const path = to.pathname.replace(/\/$/, '') || '/';
-  if (label) label.textContent = NAMES[path] ?? '';
-
-  // Mimine cligne des yeux tant que la page charge.
-  const { close, open, every } = TRANSITION.blink;
-  blink?.kill();
-  blink = gsap
-    .timeline({ repeat: -1, repeatDelay: every, delay: 0.5 })
-    .to(eyes, { scaleY: 0.05, transformOrigin: '50% 60%', duration: close, ease: 'power2.in' })
-    .to(eyes, { scaleY: 1, duration: open, ease: 'power2.out' });
-
-  gsap.fromTo(
-    [face, label],
-    { yPercent: 110 },
-    { yPercent: 0, ...TRANSITION.content, overwrite: true },
-  );
+  const main = getMain();
+  if (main) {
+    holdPinned(main);
+    gsap.to(main, {
+      y: -TRANSITION.page * window.innerHeight,
+      ...TRANSITION.cover,
+      overwrite: true,
+    });
+  }
+  gsap.fromTo(face, { y: lag(-1) }, { y: 0, ...TRANSITION.cover, overwrite: true });
   return new Promise((resolve) => {
     gsap.fromTo(
       el,
@@ -75,32 +78,44 @@ function coverPage(to: URL): Promise<void> {
 }
 
 export function revealPage() {
-  const { el, face, label, eyes } = parts();
+  const { el, face } = parts();
   if (!el || !covered) return;
   covered = false;
-  gsap.to([face, label], {
-    yPercent: -60,
-    duration: TRANSITION.reveal.duration * 0.8,
-    ease: 'expo.in',
-    overwrite: true,
-  });
+  const main = getMain();
+  if (main)
+    gsap.fromTo(
+      main,
+      { y: TRANSITION.page * window.innerHeight },
+      {
+        y: 0,
+        ...TRANSITION.reveal,
+        overwrite: true,
+        clearProps: 'transform',
+        // Positions de scroll mesurées pendant le décalage : on les recalcule, page posée.
+        onComplete: () => ScrollTrigger.refresh(),
+      },
+    );
+  gsap.to(face, { y: lag(1), ...TRANSITION.reveal, overwrite: true });
   gsap.to(el, {
     yPercent: -100,
     ...TRANSITION.reveal,
     overwrite: true,
     onComplete: () => {
-      blink?.kill();
-      blink = null;
-      gsap.set(eyes, { scaleY: 1 });
       gsap.set(el, { yPercent: 100 }); // prêt pour la prochaine fois, sous l'écran
+      gsap.set(face, { y: 0 });
     },
   });
 }
 
 export function setupPageTransition() {
-  // Reprend l'état initial inline (translateY(100%)) en yPercent pour GSAP.
+  // Reprend l'état initial du CSS en yPercent pour GSAP : sous l'écran, ou en place si
+  // la page arrive par un chargement complet sans préloader (voir global.css).
   const { el } = parts();
-  if (el) gsap.set(el, { y: 0, yPercent: 100 });
+  if (el) {
+    covered =
+      document.documentElement.classList.contains('no-preloader') && !prefersReducedMotion();
+    gsap.set(el, { y: 0, yPercent: covered ? 0 : 100 });
+  }
 
   document.addEventListener('astro:before-preparation', (event) => {
     // Pas de rideau : animations réduites, menu (a sa propre transition), retour/avance navigateur
@@ -112,7 +127,7 @@ export function setupPageTransition() {
       return;
     const originalLoader = event.loader;
     event.loader = async () => {
-      await Promise.all([coverPage(event.to), originalLoader()]);
+      await Promise.all([coverPage(), originalLoader()]);
     };
   });
 }

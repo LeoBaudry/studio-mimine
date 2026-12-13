@@ -2,7 +2,8 @@
  * Menu « la page qui tombe ».
  * Ouverture : <main> rétrécit en carte posée en bas au centre (à moitié sous l'écran),
  * puis les autres pages arrivent en cartes sur un fond neutre. Clic carte : Flip plein écran puis navigate().
- * Uniquement transform et opacity. Cycle de vie : voir CLAUDE.md.
+ * Uniquement des transforms, jamais de fondu (opacity). Cycle de vie : voir CLAUDE.md.
+ * Mouvement réduit : le menu s'ouvre et se ferme d'un coup, sans animation.
  */
 import { navigate } from 'astro:transitions/client';
 import { gsap, ScrollTrigger, Flip } from '@/scripts/gsap';
@@ -20,17 +21,25 @@ const ANIM = {
   page: { scale: 0.3, overflow: 0.5, radius: 2, duration: 1.1, ease: 'expo.inOut' },
   /** mobile : la page rétrécit peu, il ne reste que de petites marges sur les côtés */
   pageScaleMobile: 0.88,
+  /** mobile : part de la carte sous l'écran (plus grand = plus bas, cartes plus hautes).
+   * Garder la hauteur du <nav> (Nav.astro, h-[…svh]) égale à 1 - 0.88 × (1 - valeur). */
+  overflowMobile: 0.68,
   /** délai d'arrivée des cartes après le début du rétrécissement (s) */
   cardsDelay: 0.55,
   cards: { duration: 0.9, stagger: 0.07, ease: 'back.out(0.6)' },
+  /** les cartes arrivent du haut de l'écran (mobile et desktop) */
   cardsFromYPercent: -140,
-  /** mobile : les cartes (horizontales) arrivent par la droite */
-  cardsFromXPercentMobile: 120,
   toggle: { duration: 0.45, ease: 'expo.inOut' },
+  /** mobile : indication « Glisser », une fois les cartes posées (elles tombent par-dessus) :
+   * le mot monte dans son masque, puis la ligne se déroule de gauche à droite.
+   * overlap : démarre ce temps (s) avant la fin de l'arrivée de la dernière carte. */
+  hint: { overlap: 0.2, lineDelay: 0.1, duration: 0.6, ease: 'expo.out' },
   closeTimeScale: 1.4,
   flip: { duration: 0.8, ease: 'expo.inOut' },
-  flipOut: { duration: 0.5, ease: 'power2.out', delay: 0.1 },
-  fade: { duration: 0.3, ease: 'power1.out' },
+  /** arrivée sur la nouvelle page : la plaque plein écran remonte et la dévoile */
+  flipOut: { duration: 0.8, ease: 'expo.inOut', delay: 0.05 },
+  /** sortie des éléments au clic sur une carte (cartes, contenu, « Glisser ») */
+  out: { duration: 0.45, ease: 'expo.in' },
 };
 /* ---------------------------------------------------------------------- */
 
@@ -46,25 +55,29 @@ let labels: HTMLElement[];
 let lines: HTMLElement[];
 let panel: HTMLElement;
 let bg: HTMLElement;
+let list: HTMLElement;
+let hintLabel: HTMLElement;
+let hintTrack: HTMLElement;
+let hintThumb: HTMLElement;
 let cards: HTMLElement[];
 let pageCard: HTMLButtonElement;
 let flipLayer: HTMLElement;
 
 let isOpen = false;
 let busy = false;
+/** fermeture en cours : les cartes ne réagissent plus */
+let closing = false;
 let timeline: gsap.core.Timeline | null = null;
 let flipped: { plate: HTMLElement; parent: HTMLElement } | null = null;
 
 const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
 const pageScale = () => (isMobile() ? ANIM.pageScaleMobile : ANIM.page.scale);
 /** Position de départ des cartes (fermé). */
-const cardsFrom = () =>
-  isMobile()
-    ? { xPercent: ANIM.cardsFromXPercentMobile, yPercent: 0 }
-    : { xPercent: 0, yPercent: ANIM.cardsFromYPercent };
+const cardsFrom = () => ({ yPercent: ANIM.cardsFromYPercent });
 
 /** Haut de la carte du bas, en part de la hauteur d'écran. */
-const cardTop = () => 1 - pageScale() * (1 - ANIM.page.overflow);
+const cardTop = () =>
+  1 - pageScale() * (1 - (isMobile() ? ANIM.overflowMobile : ANIM.page.overflow));
 
 /** Menu ouvert sur fond couleur de marque : le bouton passe en couleurs inversées. */
 const toggleOpenColors = () => {
@@ -87,12 +100,14 @@ let pinned: HTMLElement[] = [];
 const visibleCards = () => cards.filter((card) => !card.hidden);
 
 function setClosedState() {
-  gsap.set(cards, { ...cardsFrom(), opacity: 1 });
+  gsap.set(cards, cardsFrom());
+  gsap.set(hintLabel, { yPercent: 110 });
+  gsap.set(hintTrack, { scaleX: 0, transformOrigin: '0 50%' });
   gsap.set(labels, { yPercent: 0 });
   gsap.set(lines, { y: 0, rotation: 0 });
   gsap.set(toggle, { clearProps: 'backgroundColor,color' });
-  gsap.set([panel, bg, pageCard], { clearProps: 'opacity' });
-  qa('[data-nav-content]', root).forEach((el) => gsap.set(el, { clearProps: 'opacity' }));
+  gsap.set([panel, bg, pageCard], { clearProps: 'visibility' });
+  qa('[data-nav-content]', root).forEach((el) => gsap.set(el, { clearProps: 'transform' }));
 }
 
 function setAria(open: boolean) {
@@ -114,11 +129,25 @@ function syncCurrentPage() {
   });
 }
 
+/** Indication « Glisser » (mobile) : la barre montre la part visible du bandeau et suit le défilement. */
+function updateHint() {
+  const { scrollLeft, scrollWidth, clientWidth } = list;
+  if (!scrollWidth) return;
+  gsap.set(hintThumb, {
+    scaleX: Math.min(1, clientWidth / scrollWidth),
+    xPercent: (scrollLeft / scrollWidth) * 100,
+    transformOrigin: '0 50%',
+  });
+}
+
 /* -------------------------------- Ouvrir -------------------------------- */
 function open() {
   const main = getMain();
   if (isOpen || busy || !main) return;
   isOpen = busy = true;
+  // Page bloquée pendant que le menu est ouvert (molette, glisser au doigt, y compris
+  // depuis le bandeau de cartes, qui laisse passer Lenis : data-lenis-prevent).
+  document.documentElement.classList.add('nav-open');
   getLenis()?.stop();
   panel.hidden = false;
   setScrollCatVisible(false);
@@ -126,6 +155,8 @@ function open() {
   setAria(true);
   setClosedState(); // la taille d'écran a pu changer depuis la dernière ouverture
   syncCurrentPage();
+  list.scrollLeft = 0; // bandeau mobile : toujours repartir de la première carte
+  updateHint();
 
   const done = () => {
     busy = false;
@@ -133,12 +164,13 @@ function open() {
   };
 
   if (prefersReducedMotion()) {
-    gsap.set(pageCard, { opacity: 0 });
-    gsap.set(cards, { xPercent: 0, yPercent: 0 });
+    gsap.set(cards, { yPercent: 0 });
+    gsap.set(hintLabel, { yPercent: 0 });
+    gsap.set(hintTrack, { scaleX: 1 });
     gsap.set(labels, { yPercent: -100 });
     lines.forEach((line, i) => gsap.set(line, CROSS[i]!));
     gsap.set(toggle, toggleOpenColors());
-    gsap.fromTo(panel, { opacity: 0 }, { opacity: 1, ...ANIM.fade, onComplete: done });
+    done();
     return;
   }
 
@@ -174,7 +206,17 @@ function open() {
       duration: ANIM.page.duration,
       ease: ANIM.page.ease,
     })
-    .to(visibleCards(), { xPercent: 0, yPercent: 0, ...ANIM.cards }, ANIM.cardsDelay)
+    .to(visibleCards(), { yPercent: 0, ...ANIM.cards }, ANIM.cardsDelay)
+    .to(
+      hintLabel,
+      { yPercent: 0, duration: ANIM.hint.duration, ease: ANIM.hint.ease },
+      `>-${ANIM.hint.overlap}`, // fin de l'arrivée des cartes
+    )
+    .to(
+      hintTrack,
+      { scaleX: 1, duration: ANIM.hint.duration, ease: ANIM.hint.ease },
+      `<+${ANIM.hint.lineDelay}`,
+    )
     .to(lines, { y: (i) => CROSS[i]!.y, rotation: (i) => CROSS[i]!.rotation, ...ANIM.toggle }, 0)
     .to(labels, { yPercent: -100, ...ANIM.toggle }, 0)
     .to(toggle, { ...toggleOpenColors(), ...ANIM.toggle }, 0);
@@ -194,7 +236,8 @@ function finishClose() {
   pinned = [];
   setClosedState();
   setAria(false);
-  isOpen = busy = false;
+  isOpen = busy = closing = false;
+  document.documentElement.classList.remove('nav-open');
   getLenis()?.start();
   ScrollTrigger.refresh();
   setScrollCatVisible(true);
@@ -203,9 +246,9 @@ function finishClose() {
 
 function close() {
   if (!isOpen || busy) return;
-  busy = true;
+  busy = closing = true;
   if (prefersReducedMotion() || !timeline) {
-    gsap.to(panel, { opacity: 0, ...ANIM.fade, onComplete: finishClose });
+    finishClose();
     return;
   }
   timeline.eventCallback('onReverseComplete', finishClose);
@@ -229,10 +272,16 @@ function goTo(card: HTMLElement) {
   flipped = { plate, parent: plate.parentElement! };
   flipLayer.appendChild(plate);
 
-  gsap.to([content, ...visibleCards().filter((c) => c !== card)], {
-    opacity: 0,
-    ...ANIM.fade,
-  });
+  // Indication « Glisser » : le mot redescend dans son masque, la ligne se replie.
+  gsap.to(hintLabel, { yPercent: 110, ...ANIM.out });
+  gsap.to(hintTrack, { scaleX: 0, ...ANIM.out });
+  // Les autres cartes remontent d'où elles sont venues ; le contenu de la carte choisie
+  // (photo + titre) sort par le haut, coupé par la forme du ticket.
+  gsap.to(
+    visibleCards().filter((c) => c !== card),
+    { yPercent: ANIM.cardsFromYPercent, stagger: 0.04, ...ANIM.out },
+  );
+  gsap.to(content, { yPercent: -101, ...ANIM.out });
   Flip.from(state, {
     scale: true,
     ...ANIM.flip,
@@ -275,6 +324,10 @@ export function initNav() {
   lines = qa('[data-nav-line]', root);
   panel = q('[data-nav-panel]', root);
   bg = q('[data-nav-bg]', root);
+  list = q('[data-nav-list]', root);
+  hintLabel = q('[data-nav-hint-label]', root);
+  hintTrack = q('[data-nav-hint-track]', root);
+  hintThumb = q('[data-nav-hint-thumb]', root);
   cards = qa('[data-nav-card]', root);
   pageCard = q<HTMLButtonElement>('[data-nav-page-card]', root);
   flipLayer = q('[data-nav-flip-layer]', root);
@@ -283,10 +336,14 @@ export function initNav() {
 
   toggle.addEventListener('click', () => (isOpen ? close() : open()));
   pageCard.addEventListener('click', close);
+  list.addEventListener('scroll', updateHint, { passive: true });
   cards.forEach((card) =>
     q('a', card).addEventListener('click', (event) => {
       event.preventDefault();
-      if (isOpen && !busy) goTo(card);
+      // Clic possible pendant l'arrivée des cartes : on interrompt l'ouverture et on part.
+      if (!isOpen || closing || flipped) return;
+      timeline?.pause();
+      goTo(card);
     }),
   );
   document.addEventListener('keydown', onKeydown);
@@ -307,14 +364,18 @@ export function resetNav() {
     panel.hidden = true;
     setClosedState();
     setAria(false);
-    isOpen = busy = false;
+    isOpen = busy = closing = false;
+    document.documentElement.classList.remove('nav-open');
     syncCurrentPage();
   };
 
   if (flipped) {
-    gsap.set(bg, { opacity: 0 }); // laisse voir la nouvelle page sous la plaque
-    gsap.to(flipped.plate, { opacity: 0, ...ANIM.flipOut, onComplete: restore });
-  } else if (isOpen && prefersReducedMotion())
-    gsap.to(panel, { opacity: 0, ...ANIM.fade, onComplete: restore });
-  else restore();
+    gsap.set(bg, { visibility: 'hidden' }); // laisse voir la nouvelle page sous la plaque
+    // La plaque plein écran remonte comme un volet et dévoile la nouvelle page.
+    gsap.to(flipped.plate, {
+      y: `-=${window.innerHeight}`,
+      ...ANIM.flipOut,
+      onComplete: restore,
+    });
+  } else restore();
 }

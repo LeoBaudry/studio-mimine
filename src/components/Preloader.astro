@@ -32,18 +32,25 @@ const steps = ['Mimine dort encore', 'Mimine se réveille', 'Mimine s’étire',
   <div class="relative flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
     <!-- Étapes : une seule visible à la fois, elles défilent dans la fente -->
     <p class="relative h-[1.1em] w-full overflow-hidden text-4xl leading-[1.1] tracking-tighter md:text-7xl">
-      {steps.map((step) => (
-        <span data-preloader-step class="absolute inset-x-0 top-0">
+      {/* Hors la première, les étapes attendent sous la fente dès le premier affichage
+          (sinon les 4 phrases sont superposées le temps que le JS démarre). */}
+      {steps.map((step, i) => (
+        <span
+          data-preloader-step
+          class="absolute inset-x-0 top-0"
+          style={i > 0 ? 'transform: translateY(100%)' : undefined}
+        >
           {step}
         </span>
       ))}
     </p>
+    <!-- #t=0,3.8 : lecture arrêtée à 3,8 s, sur le visage seul (ensuite la vidéo décale le
+         visage et fait apparaître le texte « STUDIO MIMINE », qu'on ne veut pas ici) -->
     <video
       data-preloader-logo
-      src="/img/inspi/logo-mimine-motion.webm"
+      src="/img/inspi/logo-mimine-motion.webm#t=0,3.8"
       autoplay
       muted
-      loop
       playsinline
       preload="auto"
       class="w-40 brightness-0 md:w-60"

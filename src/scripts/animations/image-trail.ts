@@ -8,7 +8,7 @@ export const TRAIL = {
   /** délai avant l'apparition (s) */
   delay: 0.12,
   /** nombre max d'images affichées : au-delà, la plus ancienne sort tout de suite */
-  max: 8,
+  max: 14,
   /** temps pendant lequel une image reste en place (s) */
   hold: 1,
   /** apparition : volet qui s'ouvre du bas vers le haut */
@@ -19,7 +19,8 @@ export const TRAIL = {
 /* ---------------------------------------------------------------------- */
 
 /**
- * <section data-trail> contenant des <img data-trail-img> (modèles, jamais affichés) :
+ * <section data-trail> contenant un calque [data-trail-layer] et des <img data-trail-img>
+ * (modèles, jamais affichés) :
  * tous les TRAIL.distance px parcourus, une copie d'image se dévoile sous le curseur,
  * reste en place puis se referme et est supprimée.
  */
@@ -30,8 +31,10 @@ export const initImageTrail: AnimationInit = (scope, { reduceMotion }) => {
 
   scope.querySelectorAll<HTMLElement>('[data-trail]').forEach((zone) => {
     const templates = [...zone.querySelectorAll<HTMLImageElement>('[data-trail-img]')];
-    const layer = templates[0]?.parentElement;
-    if (!layer) return;
+    // Calque explicite : les modèles sont dans des <picture> (<Photo>), et une copie posée
+    // dans l'un d'eux prendrait ses <source>, donc toujours la même photo.
+    const layer = zone.querySelector<HTMLElement>('[data-trail-layer]');
+    if (!layer || !templates.length) return;
 
     let index = 0;
     let last: { x: number; y: number } | null = null;

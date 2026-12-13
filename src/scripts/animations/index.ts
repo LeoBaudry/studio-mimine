@@ -22,11 +22,15 @@ import { initExpandingRows } from './expanding-rows';
 import { initRollLinks } from './roll-link';
 import { initCopy } from './copy';
 import { initPhotoZoom } from './photo-zoom';
+import { initPhotoReveal } from './photo-reveal';
+import { initZoomCursor } from './zoom-cursor';
+import { initErrorPage } from './error-page';
 
 const ANIMATIONS: AnimationInit[] = [
   initSplitTitles,
   initLines,
   initScrollReveals,
+  initPhotoReveal,
   initParallax,
   initWordsReveal,
   initRise,
@@ -40,6 +44,8 @@ const ANIMATIONS: AnimationInit[] = [
   initRollLinks,
   initCopy,
   initPhotoZoom,
+  initZoomCursor,
+  initErrorPage,
 ];
 
 let mm: gsap.MatchMedia | null = null;

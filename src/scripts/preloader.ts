@@ -2,7 +2,7 @@
  * Préloader du premier chargement : compteur 000 → 100 pendant que les polices et
  * les images au-dessus de la ligne de flottaison se chargent. Les étapes défilent
  * (Mimine dort, se réveille, s'étire, arrive).
- * Puis l'écran remonte et dévoile la page. Uniquement transform et opacity.
+ * Puis l'écran remonte et dévoile la page. Uniquement transform et clip-path, pas de fondu.
  */
 import { gsap } from '@/scripts/gsap';
 import { prefersReducedMotion } from '@/scripts/motion';
@@ -44,10 +44,15 @@ function assetsReady() {
 export async function runPreloader(): Promise<void> {
   const el = document.querySelector<HTMLElement>('[data-preloader]');
   if (!el) return;
+  // Pas de préloader pour cette visite (voir le script en ligne de BaseLayout).
+  if (document.documentElement.classList.contains('no-preloader')) {
+    el.remove();
+    return;
+  }
 
   if (prefersReducedMotion()) {
     await assetsReady();
-    gsap.to(el, { opacity: 0, duration: 0.3, onComplete: () => el.remove() });
+    el.remove();
     return;
   }
 
@@ -57,8 +62,15 @@ export async function runPreloader(): Promise<void> {
   const steps = [...el.querySelectorAll<HTMLElement>('[data-preloader-step]')];
   const progress = { value: 0 };
 
-  gsap.set(steps, { yPercent: (i) => (i === 0 ? 0 : 100) });
-  gsap.from(logo, { yPercent: 40, opacity: 0, duration: 0.8, ease: 'expo.out' });
+  // y: 0 remplace le transform en ligne (position de départ en CSS, avant le JS).
+  gsap.set(steps, { y: 0, yPercent: (i) => (i === 0 ? 0 : 100) });
+  // Logo : dévoilé par un masque de bas en haut pendant qu'il monte (pas de fondu).
+  gsap.from(logo, {
+    yPercent: 40,
+    clipPath: 'inset(100% 0% 0% 0%)',
+    duration: 0.8,
+    ease: 'expo.out',
+  });
 
   let step = 0;
   const goTo = (next: number) => {
@@ -84,7 +96,13 @@ export async function runPreloader(): Promise<void> {
 
   gsap
     .timeline({ onComplete: () => el.remove() })
-    .to([logo, steps[step]!], { yPercent: -60, opacity: 0, duration: 0.6, ease: 'expo.in' }, 0)
+    // Sortie : le logo se referme par le haut, l'étape sort de sa ligne (masquée).
+    .to(
+      logo,
+      { yPercent: -60, clipPath: 'inset(0% 0% 100% 0%)', duration: 0.6, ease: 'expo.in' },
+      0,
+    )
+    .to(steps[step]!, { yPercent: -100, duration: 0.6, ease: 'expo.in' }, 0)
     .to(el, { yPercent: -100, ...PRELOADER.out }, 0.2);
   // Les animations de la page démarrent quand l'écran a commencé à remonter.
   await new Promise((resolve) => gsap.delayedCall(PRELOADER.reveal, resolve));

@@ -1,0 +1,77 @@
+---
+/**
+ * Page 404 : Mimine en ASCII plein écran (elle fixe le visiteur),
+ * dessinée depuis la photo mimine-10, « 404 » géant centré (immobile),
+ * une phrase et le retour à l'accueil. Ni menu, ni logo, ni footer (`bare`).
+ * Animation : src/scripts/animations/error-page.ts.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Photo from '@/components/Photo.astro';
+import RollLink from '@/components/RollLink.astro';
+import { photo } from '@/data/photos';
+---
+
+<BaseLayout title="Page introuvable, Studio Mimine" bare noindex>
+  <section
+    data-error
+    class="relative grid h-svh touch-none place-items-center overflow-hidden bg-mimine-black"
+  >
+    <!-- Mimine en ASCII plein écran : canvas dessiné depuis la photo (error-page.ts).
+         La photo sert de source ; sans JS, elle s'affiche à la place. -->
+    <div class="absolute inset-0" aria-hidden="true">
+      <div data-error-source class="absolute inset-0">
+        <Photo
+          src={photo('mimine-10')}
+          alt=""
+          sizes="100vw"
+          loading="eager"
+          fetchpriority="high"
+          class="size-full object-cover object-[50%_40%] md:object-[50%_56%]"
+        />
+      </div>
+      <canvas data-error-ascii class="absolute inset-0 size-full"></canvas>
+      <!-- Assombrit le bas pour le texte (fixe, non animé) -->
+      <div class="absolute inset-0 bg-linear-to-b from-transparent via-mimine-black/20 to-mimine-black/80"></div>
+    </div>
+
+    <div data-error-content class="relative flex flex-col items-center px-5 text-center">
+      <h1 class="sr-only">Erreur 404, page introuvable</h1>
+      <p
+        class="flex text-[30vw] leading-[0.8] font-medium tracking-[-0.06em] text-mimine-acid md:text-[13vw]"
+        aria-hidden="true"
+      >
+        {['4', '0', '4'].map((digit) => (
+          <span class="-mx-[0.08em] block overflow-hidden px-[0.08em] pb-[0.04em]">
+            <span data-error-digit class="block">
+              {digit}
+            </span>
+          </span>
+        ))}
+      </p>
+      <p
+        data-error-line
+        class="mt-6 max-w-md text-lg leading-snug tracking-tight text-mimine-cream md:mt-8 md:text-2xl"
+      >
+        Mimine a fouillé partout, cette page n’existe pas.
+      </p>
+      <span class="mt-8 block overflow-hidden md:mt-10">
+        <span data-error-cta class="block">
+          <RollLink
+            href="/"
+            label="Retour à l’accueil"
+            icon="arrow"
+            class="gap-3 rounded-[3px] bg-mimine-acid px-6 py-4 font-mono text-sm text-mimine-black uppercase"
+          />
+        </span>
+      </span>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* La photo ne sert que de source au canvas ASCII (gardée à sa taille pour que le
+     navigateur choisisse la bonne largeur) ; sans JS, elle reste visible. */
+  :global(.js) [data-error-source] {
+    visibility: hidden;
+  }
+</style>

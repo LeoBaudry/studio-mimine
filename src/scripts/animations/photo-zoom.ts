@@ -6,11 +6,12 @@ import type { AnimationInit } from './types';
 const ZOOM = {
   /** place maximale occupée par la photo agrandie (part de l'écran) */
   maxWidth: 0.9,
-  maxHeight: 0.86,
+  maxHeight: 0.92,
   open: { duration: 0.7, ease: 'expo.inOut' },
   close: { duration: 0.55, ease: 'expo.inOut' },
-  /** fond derrière la photo */
-  backdrop: 'rgb(29 27 24 / 0.92)',
+  /** fond derrière la photo : il s'assombrit en fondu (seule exception à la règle « pas de
+   * fondu », voulue par l'équipe) */
+  backdrop: 'rgb(29 27 24 / 0.94)',
 };
 /* ---------------------------------------------------------------------- */
 
@@ -33,9 +34,10 @@ export const initPhotoZoom: AnimationInit = (scope, { reduceMotion }) => {
   const timing = (open: boolean) =>
     reduceMotion ? { duration: 0 } : open ? ZOOM.open : ZOOM.close;
 
-  /** décalage + échelle qui posent la grande photo sur la miniature */
-  const toThumb = (thumb: HTMLImageElement, photo: HTMLImageElement) => {
-    const from = thumb.getBoundingClientRect();
+  /** décalage + échelle qui posent la grande photo sur la miniature (son cadre : la
+   * photo y est agrandie et décalée par la parallaxe, cf. photo-reveal.ts) */
+  const toThumb = (frame: HTMLElement, photo: HTMLImageElement) => {
+    const from = frame.getBoundingClientRect();
     const to = photo.getBoundingClientRect();
     return { x: from.left - to.left, y: from.top - to.top, scale: from.width / to.width };
   };
@@ -45,9 +47,10 @@ export const initPhotoZoom: AnimationInit = (scope, { reduceMotion }) => {
     const { button, thumb, layer, photo } = current;
     current = null;
     document.removeEventListener('keydown', onKey);
-    gsap.to(layer, { backgroundColor: 'rgb(29 27 24 / 0)', ...timing(false) });
+    const backdrop = layer.firstElementChild as HTMLElement;
+    gsap.to(backdrop, { opacity: 0, ...timing(false) });
     gsap.to(photo, {
-      ...toThumb(thumb, photo),
+      ...toThumb(button, photo),
       ...timing(false),
       onComplete: () => {
         thumb.style.visibility = '';
@@ -76,10 +79,17 @@ export const initPhotoZoom: AnimationInit = (scope, { reduceMotion }) => {
     layer.setAttribute('aria-modal', 'true');
     layer.setAttribute('aria-label', thumb.alt);
     layer.tabIndex = -1;
-    layer.style.cssText = `position:fixed;inset:0;z-index:150;display:grid;place-items:center;cursor:zoom-out;background:${ZOOM.backdrop.replace(/[\d.]+\)$/, '0)')}`;
+    layer.style.cssText =
+      'position:fixed;inset:0;z-index:150;display:grid;place-items:center;cursor:zoom-out';
+    const backdrop = document.createElement('div');
+    backdrop.style.cssText = `position:absolute;inset:0;background:${ZOOM.backdrop}`;
+    layer.appendChild(backdrop);
     const photo = thumb.cloneNode() as HTMLImageElement;
     photo.removeAttribute('loading');
-    photo.style.cssText = `width:${width}px;height:auto;border-radius:3px;transform-origin:0 0`;
+    // La copie garde le srcset de la vignette : on annonce sa vraie largeur pour que le
+    // navigateur charge un fichier assez grand.
+    photo.sizes = `${Math.ceil(width)}px`;
+    photo.style.cssText = `position:relative;width:${width}px;height:auto;border-radius:1px;transform-origin:0 0`;
     layer.appendChild(photo);
     document.body.appendChild(layer);
 
@@ -90,8 +100,8 @@ export const initPhotoZoom: AnimationInit = (scope, { reduceMotion }) => {
     document.addEventListener('keydown', onKey);
     layer.focus();
 
-    gsap.to(layer, { backgroundColor: ZOOM.backdrop, ...timing(true) });
-    gsap.fromTo(photo, toThumb(thumb, photo), { x: 0, y: 0, scale: 1, ...timing(true) });
+    gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, ...timing(true) });
+    gsap.fromTo(photo, toThumb(button, photo), { x: 0, y: 0, scale: 1, ...timing(true) });
   };
 
   const handlers = buttons.map((button) => {

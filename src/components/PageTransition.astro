@@ -1,25 +1,24 @@
 ---
 /**
  * Volet de transition entre les pages, animé par
- * src/scripts/animations/page-transition.ts : il monte depuis le bas avec la tête de
- * Mimine (qui cligne des yeux) et le nom de la page suivante, puis repart par le haut.
+ * src/scripts/animations/page-transition.ts : fond noir, tête de Mimine au centre en
+ * noir à peine plus clair. Il monte depuis le bas, puis repart par le haut ; la tête
+ * glisse moins vite que le volet (parallaxe).
  * transition:persist le garde dans le DOM d'une page à l'autre.
- * État initial en transform inline (sous l'écran), repris par GSAP au démarrage.
+ * État initial en CSS (global.css) : sous l'écran, ou déjà en place quand la page arrive
+ * par un chargement complet sans préloader (adresse tapée) : le volet repart alors par
+ * le haut. GSAP reprend la main au démarrage.
  */
 import CatFace from '@/components/CatFace.astro';
 ---
 
 <div
   id="page-transition"
-  class="pointer-events-none fixed inset-0 z-[100] flex flex-col items-center justify-center gap-8 bg-mimine-acid text-mimine-black"
-  style="transform: translateY(100%)"
+  class="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-mimine-black text-mimine-smoke"
   aria-hidden="true"
   transition:persist
 >
-  <div data-transition-face class="w-28 md:w-40">
+  <div data-transition-face class="w-32 md:w-48">
     <CatFace class="w-full" />
   </div>
-  <p class="overflow-hidden font-mono text-sm uppercase md:text-base">
-    <span data-transition-label class="block tracking-[0.3em]"></span>
-  </p>
 </div>

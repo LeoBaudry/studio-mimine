@@ -27,7 +27,8 @@ const withoutDepthModel = {
 export default defineConfig({
   // Adresse publique du site : sert aux liens absolus (canonical, aperçus des liens,
   // sitemap). N'influe pas sur l'hébergement : le site marche à n'importe quelle adresse.
-  site: 'https://studio-mimine.leo-baudry.fr',
+  // Sur Netlify, son adresse (variable URL, fournie au build) ; ailleurs, le domaine final.
+  site: process.env.URL ?? 'https://studio-mimine.leo-baudry.fr',
   // Ancienne adresse de la page Studio
   redirects: { '/agence': '/studio' },
   // Photos (<Photo>, src/components/Photo.astro) : qualité par format. L'AVIF a sa propre

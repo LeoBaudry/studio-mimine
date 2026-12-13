@@ -7,7 +7,8 @@ import type { APIRoute } from 'astro';
 const pages = Object.keys(import.meta.glob('./*.astro'))
   .map((file) => file.replace(/^\.\/|\.astro$/g, ''))
   .filter((name) => name !== '404')
-  .map((name) => (name === 'index' ? '/' : `/${name}`));
+  // Barre finale : comme l'adresse officielle (canonical) des pages construites
+  .map((name) => (name === 'index' ? '/' : `/${name}/`));
 
 export const GET: APIRoute = ({ site }) => {
   const urls = pages

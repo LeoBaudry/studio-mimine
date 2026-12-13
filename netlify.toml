@@ -1,0 +1,14 @@
+# Déploiement Netlify : site statique (astro build → dist/).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # package.json demande Node ≥ 22.23.4 : dernière version 22 disponible chez Netlify
+  NODE_VERSION = "22"
+
+# Fichiers du build à nom haché (JS, CSS, photos optimisées) : mis en cache un an
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

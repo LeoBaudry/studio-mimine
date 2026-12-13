@@ -15,6 +15,9 @@ export const TRAIL = {
   in: { duration: 0.6, ease: 'expo.out' },
   /** disparition : volet qui se referme vers le haut */
   out: { duration: 0.6, ease: 'expo.in' },
+  /** au doigt : appui tenu (s) avant de semer des images ; avant, un glissé fait défiler
+   *  la page normalement. Bouger de plus de `slop` px pendant l'attente = scroll. */
+  touch: { hold: 0.25, slop: 10 },
 };
 /* ---------------------------------------------------------------------- */
 
@@ -81,10 +84,57 @@ export const initImageTrail: AnimationInit = (scope, { reduceMotion }) => {
       if (badge || event.pointerType === 'touch') return; // badge ou onTouch
       toLocal(event.clientX, event.clientY);
     };
-    // Au doigt : les images suivent le glissé, sans bloquer le scroll.
+    // Au doigt : glisser fait défiler la page ; appui tenu puis glisser sème les images
+    // sans faire défiler (touchmove bloqué tant que le doigt dessine).
+    let drawing = false;
+    let drew = false;
+    let origin: { x: number; y: number } | null = null;
+    // Indication « appuyez et balayez » : rangée sous sa fente au premier dessin
+    const hint = zone.closest('section')?.querySelector<HTMLElement>('[data-trail-hint]');
+    const arm = gsap
+      .delayedCall(TRAIL.touch.hold, () => {
+        drawing = true;
+        if (hint) gsap.to(hint, { yPercent: 110, ...TRAIL.out, overwrite: true });
+        if (origin) toLocal(origin.x, origin.y);
+      })
+      .pause();
+    const onTouchStart = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!touch || event.touches.length > 1) return;
+      origin = { x: touch.clientX, y: touch.clientY };
+      drawing = false;
+      drew = false;
+      arm.restart(true);
+    };
     const onTouch = (event: TouchEvent) => {
       const touch = event.touches[0];
-      if (touch) toLocal(touch.clientX, touch.clientY);
+      if (!touch) return;
+      if (drawing) {
+        event.preventDefault();
+        drew = true;
+        toLocal(touch.clientX, touch.clientY);
+      } else if (
+        origin &&
+        Math.hypot(touch.clientX - origin.x, touch.clientY - origin.y) > TRAIL.touch.slop
+      ) {
+        arm.pause(); // le doigt a bougé tout de suite : c'est un scroll
+      }
+    };
+    const onTouchEnd = () => {
+      arm.pause();
+      drawing = false;
+      origin = null;
+      onLeave();
+    };
+    // Après un dessin, le doigt levé ne doit pas ouvrir le lien de la zone, ni le menu
+    // contextuel de l'appui long.
+    const onClick = (event: MouseEvent) => {
+      if (!drew) return;
+      drew = false;
+      event.preventDefault();
+    };
+    const onContextMenu = (event: Event) => {
+      if (origin) event.preventDefault();
     };
 
     const spawn = (x: number, y: number) => {
@@ -130,13 +180,22 @@ export const initImageTrail: AnimationInit = (scope, { reduceMotion }) => {
 
     zone.addEventListener('pointermove', onMove);
     zone.addEventListener('pointerleave', onLeave);
-    zone.addEventListener('touchmove', onTouch, { passive: true });
-    zone.addEventListener('touchend', onLeave);
+    zone.addEventListener('touchstart', onTouchStart, { passive: true });
+    zone.addEventListener('touchmove', onTouch, { passive: false });
+    zone.addEventListener('touchend', onTouchEnd);
+    zone.addEventListener('touchcancel', onTouchEnd);
+    zone.addEventListener('click', onClick, true);
+    zone.addEventListener('contextmenu', onContextMenu);
     cleanups.push(() => {
       zone.removeEventListener('pointermove', onMove);
       zone.removeEventListener('pointerleave', onLeave);
+      zone.removeEventListener('touchstart', onTouchStart);
       zone.removeEventListener('touchmove', onTouch);
-      zone.removeEventListener('touchend', onLeave);
+      zone.removeEventListener('touchend', onTouchEnd);
+      zone.removeEventListener('touchcancel', onTouchEnd);
+      zone.removeEventListener('click', onClick, true);
+      zone.removeEventListener('contextmenu', onContextMenu);
+      arm.kill();
       shown.forEach(({ timeline }) => timeline.kill());
       gsap.killTweensOf([...all]);
       all.forEach((img) => img.remove());

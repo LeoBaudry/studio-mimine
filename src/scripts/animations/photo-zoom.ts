@@ -12,13 +12,15 @@ const ZOOM = {
   /** fond derrière la photo : il s'assombrit en fondu (seule exception à la règle « pas de
    * fondu », voulue par l'équipe) */
   backdrop: 'rgb(29 27 24 / 0.94)',
+  /** bouton de fermeture (en haut à gauche) : arrive en grandissant depuis son centre */
+  button: { in: { duration: 0.5, ease: 'back.out(2)', delay: 0.3 }, out: { duration: 0.2 } },
 };
 /* ---------------------------------------------------------------------- */
 
 /**
  * [data-zoom] (bouton contenant une <img>) : au clic, la photo quitte la grille et
- * s'agrandit au centre de l'écran (uniquement transform), sur un fond sombre. Clic
- * n'importe où ou Échap : elle retourne à sa place. Scroll bloqué pendant ce temps.
+ * s'agrandit au centre de l'écran (uniquement transform), sur un fond sombre. Croix en
+ * haut à gauche, clic n'importe où ou Échap : elle retourne à sa place. Scroll bloqué pendant ce temps.
  * Reduced motion : ouverture et fermeture sans animation.
  */
 export const initPhotoZoom: AnimationInit = (scope, { reduceMotion }) => {
@@ -49,6 +51,8 @@ export const initPhotoZoom: AnimationInit = (scope, { reduceMotion }) => {
     document.removeEventListener('keydown', onKey);
     const backdrop = layer.firstElementChild as HTMLElement;
     gsap.to(backdrop, { opacity: 0, ...timing(false) });
+    const cross = layer.querySelector('button');
+    if (cross) gsap.to(cross, { scale: 0, ...(reduceMotion ? { duration: 0 } : ZOOM.button.out) });
     gsap.to(photo, {
       ...toThumb(button, photo),
       ...timing(false),
@@ -91,6 +95,15 @@ export const initPhotoZoom: AnimationInit = (scope, { reduceMotion }) => {
     photo.sizes = `${Math.ceil(width)}px`;
     photo.style.cssText = `position:relative;width:${width}px;height:auto;border-radius:1px;transform-origin:0 0`;
     layer.appendChild(photo);
+    // Croix de fermeture (le clic remonte au calque, qui ferme)
+    const cross = document.createElement('button');
+    cross.type = 'button';
+    cross.setAttribute('aria-label', 'Fermer la photo');
+    cross.className =
+      'absolute top-4 left-4 z-10 grid size-12 cursor-pointer place-items-center rounded-[3px] bg-mimine-acid text-mimine-black md:top-6 md:left-6';
+    cross.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    layer.appendChild(cross);
     document.body.appendChild(layer);
 
     current = { button, thumb, layer, photo };
@@ -102,6 +115,11 @@ export const initPhotoZoom: AnimationInit = (scope, { reduceMotion }) => {
 
     gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, ...timing(true) });
     gsap.fromTo(photo, toThumb(button, photo), { x: 0, y: 0, scale: 1, ...timing(true) });
+    gsap.fromTo(
+      cross,
+      { scale: 0 },
+      { scale: 1, ...(reduceMotion ? { duration: 0 } : ZOOM.button.in) },
+    );
   };
 
   const handlers = buttons.map((button) => {

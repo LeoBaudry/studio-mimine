@@ -15,14 +15,24 @@ interface Props {
   label: string;
   icon?: 'brackets' | 'arrow' | 'none';
   class?: string;
+  /** true : chargement complet de la page (sans ClientRouter), ex. la 404 */
+  reload?: boolean;
 }
-const { href, type = 'button', label, icon = 'none', class: className } = Astro.props;
+const {
+  href,
+  type = 'button',
+  label,
+  icon = 'none',
+  class: className,
+  reload = false,
+} = Astro.props;
 const Tag = href ? 'a' : 'button';
 ---
 
 <Tag
   href={href}
   type={href ? undefined : type}
+  data-astro-reload={reload || undefined}
   aria-label={label}
   data-roll-link
   class:list={['inline-flex items-center gap-[0.5em] whitespace-nowrap', className]}

@@ -3,6 +3,8 @@
  * Footer : photo de Mimine plein écran (parallaxe), grande phrase + CTA.
  * En continuant de scroller, la phrase rapetisse et un panneau en verre dépoli
  * monte avec les infos. Animation : src/scripts/animations/footer.ts.
+ * Scène en dvh : sur mobile, elle suit la barre du navigateur qui se replie (en svh, un
+ * vide apparaissait sous le footer quand la barre disparaissait).
  */
 import CatFace from '@/components/CatFace.astro';
 import Photo from '@/components/Photo.astro';
@@ -14,7 +16,7 @@ const isHome = Astro.url.pathname === '/';
 ---
 
 <footer data-footer class="relative h-[230svh] overflow-clip bg-mimine-black">
-  <div data-footer-stage class="sticky top-0 h-svh overflow-hidden">
+  <div data-footer-stage class="sticky top-0 h-dvh overflow-hidden">
     <div data-footer-image class="absolute inset-x-0 -top-[15%] h-[130%]">
       <Photo
         src={photo('mimine-42')}
@@ -84,12 +86,22 @@ const isHome = Astro.url.pathname === '/';
       </div>
 
       <div class="flex flex-col gap-3 font-mono text-[11px] uppercase md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-8 md:gap-y-2 md:text-xs">
-        <RollLink
-          href="/mentions-legales"
-          label="Mentions légales"
-          icon="brackets"
-          class="self-start transition-colors hover:text-mimine-acid md:self-auto"
-        />
+        <div class="flex flex-wrap gap-x-6 gap-y-3">
+          <RollLink
+            href="/mentions-legales"
+            label="Mentions légales"
+            icon="brackets"
+            class="transition-colors hover:text-mimine-acid"
+          />
+          <!-- Pour montrer la page 404 (adresse qui n'existe pas, chargement complet) -->
+          <RollLink
+            href="/404"
+            label="Page 404"
+            icon="brackets"
+            reload
+            class="transition-colors hover:text-mimine-acid"
+          />
+        </div>
         <p class="opacity-60">© {new Date().getFullYear()} Studio Mimine, Montbéliard</p>
       </div>
     </div>

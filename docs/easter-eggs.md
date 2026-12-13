@@ -1,10 +1,11 @@
 # Easter eggs, idées pour plus tard
 
-Petits clins d'œil cachés autour de Mimine. Rien de tout ça n'est fait : c'est une liste
-à piocher en fin de projet, une fois le reste stable. Règle commune : discret, jamais
+Petits clins d'œil cachés autour de Mimine. Faits : la bulle sur le macaron
+(`src/scripts/animations/mimine-bubble.ts`) et le message dans la console
+(`src/scripts/console.ts`). Le reste est une liste à piocher. Règle commune : discret, jamais
 bloquant, désactivé si l'utilisateur préfère réduire les animations.
 
-## Retenue
+## Faite
 
 ### Bulle de Mimine sur le macaron (section 2)
 
@@ -34,7 +35,8 @@ texte finit par apparaître à côté du macaron.
   en forme de chat ferme les yeux ; elle les rouvre au premier mouvement.
 - **Curseur patte** : dans la Miminothèque uniquement, le curseur devient une petite patte
   qui laisse une empreinte furtive au clic.
-- **Console** : un petit message pour les curieux qui ouvrent les outils de développement,
-  avec la tête de Mimine en ASCII et un mot de l'équipe.
-- **404** : la page d'erreur montre Mimine qui a fait tomber la page de la table, avec un
-  bouton « Remettre la page sur la table » pour revenir à l'accueil.
+
+## Faite aussi
+
+- **Console** : pour les curieux qui ouvrent les outils de développement, la tête de Mimine
+  en ASCII (générée depuis le logo) et « miaou miaou miaou », une fois par visite.

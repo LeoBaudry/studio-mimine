@@ -14,9 +14,11 @@ import { disposeThreeScenes, mountThreeScenes } from '@/scripts/three';
 import { initNav, resetNav } from '@/components/Nav/nav';
 import { runPreloader } from '@/scripts/preloader';
 import { initScrollCat, setScrollCatVisible } from '@/scripts/scroll-cat';
+import { greetConsole } from '@/scripts/console';
 
 // --- Une seule fois, au premier chargement -----------------------------------
 initLenis();
+greetConsole();
 setupPageTransition();
 initNav();
 initScrollCat();

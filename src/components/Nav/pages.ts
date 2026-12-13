@@ -17,7 +17,7 @@ export const NAV_PAGES: NavPage[] = [
     image: photo('mimine-10'),
   },
   {
-    href: '/agence',
+    href: '/studio',
     title: 'Studio',
     phrase: 'Qui se cache derrière.',
     image: photo('mimine-17'),

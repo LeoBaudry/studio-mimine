@@ -34,8 +34,9 @@ Liste de reprise, à finir vite. Les pages Accueil, Studio et Services sont vali
 
 ## Plus tard / en ligne
 
-- Easter eggs : `docs/easter-eggs.md` (la bulle « Miaou » sur le macaron est retenue).
+- Easter eggs : bulle sur le macaron et message console faits ; autres pistes dans
+  `docs/easter-eggs.md`.
 - Tests en HTTPS sur téléphone (parallaxe au gyroscope) : `docs/a-tester-en-ligne.md`.
 - Avant de rendre : `npm run check && npm run lint && npm run format:check`.
-- SEO : remplacer `site` dans `astro.config.mjs` par le vrai domaine (canonical, aperçus,
-  sitemap en dépendent), puis tester l'aperçu d'un lien (ex. opengraph.xyz) une fois en ligne.
+- SEO : `site` (`astro.config.mjs`) vaut déjà `https://studio-mimine.leo-baudry.fr`. Une fois
+  en ligne, tester l'aperçu d'un lien (ex. opengraph.xyz).

@@ -117,6 +117,26 @@ const section = 'relative bg-mimine-black';
         <CatFace class="absolute inset-0 m-auto w-12" />
       </span>
     </a>
+    <!-- Easter egg : bulle de Mimine accrochée au macaron (mimine-bubble.ts) -->
+    <div
+      data-bubble
+      class="pointer-events-none absolute top-1/2 left-1/2 z-20 size-0"
+      aria-hidden="true"
+    >
+      <div
+        data-bubble-body
+        class="absolute bottom-0 left-0 rounded-[3px] bg-mimine-cream px-3 py-2 font-mono text-xs text-mimine-black uppercase"
+        style="transform: scale(0)"
+      >
+        <span class="block overflow-hidden">
+          <span data-bubble-text class="block whitespace-nowrap">
+            Miaou
+          </span>
+        </span>
+        <!-- Pointe vers le macaron -->
+        <span class="absolute -bottom-1 left-2 size-2.5 rotate-45 bg-mimine-cream"></span>
+      </div>
+    </div>
   </section>
 
   <!-- Ce qui sort de l'atelier : savoir-faire -->

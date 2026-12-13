@@ -6,7 +6,7 @@ vrai téléphone.
 ## Parallaxe de profondeur au gyroscope (page Studio)
 
 Composant `src/components/ParallaxImage.astro` (`img-auto-parallax`), photo
-`public/img/parallax/mimine-tapis.jpg` sur `/agence`.
+`public/img/parallax/mimine-tapis.jpg` sur `/studio`.
 
 Pourquoi en ligne : le gyroscope n'est accessible que sur une page sécurisée. En `http://`
 (par exemple le site ouvert sur le téléphone via l'adresse IP du PC), l'image reste fixe.

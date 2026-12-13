@@ -25,6 +25,7 @@ import { initPhotoZoom } from './photo-zoom';
 import { initPhotoReveal } from './photo-reveal';
 import { initZoomCursor } from './zoom-cursor';
 import { initErrorPage } from './error-page';
+import { initMimineBubble } from './mimine-bubble';
 
 const ANIMATIONS: AnimationInit[] = [
   initSplitTitles,
@@ -46,6 +47,7 @@ const ANIMATIONS: AnimationInit[] = [
   initPhotoZoom,
   initZoomCursor,
   initErrorPage,
+  initMimineBubble,
 ];
 
 let mm: gsap.MatchMedia | null = null;

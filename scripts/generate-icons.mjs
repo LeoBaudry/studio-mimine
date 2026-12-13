@@ -10,8 +10,9 @@ import sharp from 'sharp';
 const BLACK = '#1d1b18';
 const ACID = '#d4f24a';
 const CREAM = '#ece9e1';
-/** photo de l'aperçu des liens (src/assets/mimine/) */
-const OG_PHOTO = 'src/assets/mimine/mimine-10.jpg';
+/** photo de l'aperçu des liens (src/assets/mimine/) et son cadrage (sharp : 'centre', 'top'…) */
+const OG_PHOTO = 'src/assets/mimine/mimine-18.jpg';
+const OG_POSITION = 'centre';
 
 // Tête de Mimine (CatFace.astro) : tracés seuls, viewBox 477 × 285
 const face = readFileSync('src/components/CatFace.astro', 'utf8')
@@ -63,27 +64,27 @@ sizes.forEach((s, i) => {
 });
 writeFileSync('public/favicon.ico', Buffer.concat([header, ...images]));
 
-// Aperçu des liens : logo à gauche sur fond noir, photo de Mimine à droite
+// Aperçu des liens : photo de Mimine plein cadre, logo texte crème au centre. Un voile
+// sombre (dégradé radial, plus dense au centre) garde le logo lisible.
 const W = 1200;
 const H = 630;
-const photoW = 520;
 const photo = await sharp(OG_PHOTO)
-  .resize(photoW, H, { fit: 'cover', position: 'attention' })
+  .resize(W, H, { fit: 'cover', position: OG_POSITION })
   .toBuffer();
-const logoW = 480;
+const logoW = 560;
 const logoH = (206 / 601) * logoW;
-const faceW = 150;
-const faceH = (285 / 477) * faceW;
-const gap = 48;
-const left = (W - photoW - logoW) / 2;
-const top = (H - faceH - gap - logoH) / 2;
 const og = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
-  <rect width="${W}" height="${H}" fill="${BLACK}"/>
-  <g fill="${ACID}" transform="translate(${left} ${top}) scale(${faceW / 477})">${face}</g>
-  <g fill="${CREAM}" transform="translate(${left} ${top + faceH + gap}) scale(${logoW / 601})">${words}</g>
+  <defs>
+    <radialGradient id="veil" cx="50%" cy="50%" r="65%">
+      <stop offset="0" stop-color="${BLACK}" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="${BLACK}" stop-opacity="0.3"/>
+    </radialGradient>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#veil)"/>
+  <g fill="${CREAM}" transform="translate(${(W - logoW) / 2} ${(H - logoH) / 2}) scale(${logoW / 601})">${words}</g>
 </svg>`;
-await sharp(Buffer.from(og))
-  .composite([{ input: photo, left: W - photoW, top: 0 }])
+await sharp(photo)
+  .composite([{ input: Buffer.from(og) }])
   .jpeg({ quality: 85, mozjpeg: true })
   .toFile('public/og.jpg');
 

@@ -4,8 +4,12 @@ import type { AnimationInit } from './types';
 
 /* ------------------------------ Réglages ------------------------------ */
 const FOOTER = {
-  /** parallaxe de la photo pendant l'arrivée du footer (% de sa hauteur) */
-  imageFrom: -12,
+  /** arrivée du footer sous la page (% de l'écran) : -100 = immobile, la page glisse
+   * au-dessus et découvre d'abord le bas de la photo ; 0 = scroll classique, le haut
+   * arrive en premier ; entre les deux = parallaxe (le footer monte, mais plus lentement) */
+  revealFrom: -50,
+  /** parallaxe de la photo dans le footer pendant l'arrivée (% de sa hauteur, max ±15) */
+  imageFrom: -10,
   /** taille finale de la grande phrase + CTA (desktop / mobile) */
   heroScale: 0.55,
   heroScaleMobile: 0.85,
@@ -42,20 +46,25 @@ export const initFooter: AnimationInit = (scope, { reduceMotion, isDesktop }) =>
   if (reduceMotion) return cleanup;
 
   scope.querySelectorAll<HTMLElement>('[data-footer]').forEach((footer) => {
+    const stage = footer.querySelector<HTMLElement>('[data-footer-stage]');
     const image = footer.querySelector<HTMLElement>('[data-footer-image]');
     const hero = footer.querySelector<HTMLElement>('[data-footer-hero]');
     const panel = footer.querySelector<HTMLElement>('[data-footer-panel]');
-    if (!image || !hero || !panel) return;
+    if (!stage || !image || !hero || !panel) return;
 
-    // 1. Arrivée : la photo descend moins vite que la page.
+    // 1. Arrivée : la scène monte moins vite que la page (le footer coupe ce qui dépasse
+    // en haut, overflow: clip, la page semble glisser au-dessus), et la photo glisse
+    // encore un peu dans la scène pour un second plan de profondeur.
+    const arrival = { trigger: footer, start: 'top bottom', end: 'top top', scrub: true };
+    gsap.fromTo(
+      stage,
+      { yPercent: FOOTER.revealFrom },
+      { yPercent: 0, ease: 'none', scrollTrigger: arrival },
+    );
     gsap.fromTo(
       image,
       { yPercent: FOOTER.imageFrom },
-      {
-        yPercent: 0,
-        ease: 'none',
-        scrollTrigger: { trigger: footer, start: 'top bottom', end: 'top top', scrub: true },
-      },
+      { yPercent: 0, ease: 'none', scrollTrigger: { ...arrival } },
     );
 
     // 2. Zone collante : la phrase rapetisse, le panneau monte.

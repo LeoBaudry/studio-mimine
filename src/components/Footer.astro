@@ -11,8 +11,8 @@ import { NAV_PAGES } from '@/components/Nav/pages';
 const isHome = Astro.url.pathname === '/';
 ---
 
-<footer data-footer class="relative h-[230svh] bg-mimine-black">
-  <div class="sticky top-0 h-svh overflow-hidden">
+<footer data-footer class="relative h-[230svh] overflow-clip bg-mimine-black">
+  <div data-footer-stage class="sticky top-0 h-svh overflow-hidden">
     <div data-footer-image class="absolute inset-x-0 -top-[15%] h-[130%]">
       <img
         src="/img/mimine/footer.webp"

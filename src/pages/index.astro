@@ -89,11 +89,13 @@ const section = 'relative bg-mimine-black';
       href="/miminotheque"
       data-cursor-zone
       aria-label="Ouvrir la Miminothèque, toutes les photos de Mimine"
-      class="absolute inset-0 z-10 select-none [-webkit-touch-callout:none]"
+      class="absolute inset-0 z-10 select-none [-webkit-touch-callout:none] pointer-coarse:pointer-events-none"
     >
+      <!-- Au doigt, seul le macaron ouvre la Miminothèque (le reste de la section sert à
+           faire apparaître les photos) -->
       <span
         data-cursor-badge
-        class="absolute inset-0 m-auto block size-36 rounded-full bg-mimine-acid text-mimine-black"
+        class="pointer-events-auto absolute inset-0 m-auto block size-36 rounded-full bg-mimine-acid text-mimine-black"
       >
         <svg
           data-cursor-ring

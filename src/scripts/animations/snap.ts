@@ -28,8 +28,11 @@ export const isSnapping = () => getLenis()?.userData?.initiator === 'snap';
  * est déplacée, sa position à l'écran ne correspond plus à sa place dans la page.
  * Lenis ne cale qu'après un geste molette (pas au clavier, ni au clic molette).
  * Doit être initialisé APRÈS les animations qui épinglent (ordre de refresh).
+ * Souris uniquement : au doigt, l'inertie du scroll et le calage se contrariaient
+ * (la page revenait plusieurs fois sur la même section).
  */
 export const initSnap: AnimationInit = (scope) => {
+  if (!window.matchMedia('(pointer: fine)').matches) return;
   const lenis = getLenis();
   const sections = [...scope.querySelectorAll<HTMLElement>('[data-snap]')];
   if (!lenis || sections.length === 0) return;

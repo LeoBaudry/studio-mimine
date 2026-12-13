@@ -3,8 +3,10 @@
  * Footer : photo de Mimine plein écran (parallaxe), grande phrase + CTA.
  * En continuant de scroller, la phrase rapetisse et un panneau en verre dépoli
  * monte avec les infos. Animation : src/scripts/animations/footer.ts.
- * Scène en dvh : sur mobile, elle suit la barre du navigateur qui se replie (en svh, un
- * vide apparaissait sous le footer quand la barre disparaissait).
+ * Mobile : la scène fait la hauteur de l'écran barre du navigateur repliée (lvh, fixe :
+ * pas de saut quand la barre apparaît ou disparaît, pas de vide dessous). Le panneau
+ * garde au-dessus de lui la place de la barre (lvh - svh), pour rester visible quand
+ * elle est affichée.
  */
 import CatFace from '@/components/CatFace.astro';
 import Photo from '@/components/Photo.astro';
@@ -16,7 +18,7 @@ const isHome = Astro.url.pathname === '/';
 ---
 
 <footer data-footer class="relative h-[230svh] overflow-clip bg-mimine-black">
-  <div data-footer-stage class="sticky top-0 h-dvh overflow-hidden">
+  <div data-footer-stage class="sticky top-0 h-lvh overflow-hidden">
     <div data-footer-image class="absolute inset-x-0 -top-[15%] h-[130%]">
       <Photo
         src={photo('mimine-42')}
@@ -46,7 +48,7 @@ const isHome = Astro.url.pathname === '/';
     <!-- Panneau verre dépoli avec les infos -->
     <div
       data-footer-panel
-      class="absolute inset-x-3 bottom-3 grid grid-rows-[auto_1fr_auto] gap-5 rounded-[3px] border border-mimine-cream/15 bg-mimine-black/35 p-5 backdrop-blur-2xl md:inset-x-6 md:bottom-6 md:h-[54svh] md:gap-6 md:p-8"
+      class="absolute inset-x-3 bottom-[calc(100lvh-100svh+0.75rem)] grid grid-rows-[auto_1fr_auto] gap-5 rounded-[3px] border border-mimine-cream/15 bg-mimine-black/35 p-5 backdrop-blur-2xl md:inset-x-6 md:bottom-6 md:h-[54svh] md:gap-6 md:p-8"
     >
       <nav aria-label="Pied de page">
         <ul class="grid grid-cols-2 gap-x-4 gap-y-3 font-mono text-[11px] tracking-[0.2em] uppercase md:flex md:flex-wrap md:justify-between md:gap-x-6 md:gap-y-2 md:text-xs md:tracking-[0.3em]">

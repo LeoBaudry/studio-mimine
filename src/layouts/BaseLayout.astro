@@ -15,6 +15,10 @@ import '@/styles/global.css';
 import dmSansUrl from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 import dmMonoUrl from '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2?url';
 
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 interface Props {
   title: string;
   /** résumé de la page (résultats de recherche, aperçus des liens) : ~150 caractères */
@@ -37,7 +41,15 @@ const {
 
 // Liens absolus (site défini dans astro.config.mjs)
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const imageUrl = new URL(image, Astro.site);
+// Image d'aperçu : empreinte de son contenu dans l'adresse (?v=…). Quand l'image change,
+// l'adresse change aussi : Discord, WhatsApp, LinkedIn… la rechargent au lieu de
+// resservir l'ancienne de leur cache.
+// (chemin depuis la racine du projet : import.meta.url ne pointe plus sur src/ au build)
+const imageFile = join(process.cwd(), 'public', image);
+const imageVersion = existsSync(imageFile)
+  ? createHash('sha1').update(readFileSync(imageFile)).digest('hex').slice(0, 8)
+  : '';
+const imageUrl = new URL(imageVersion ? `${image}?v=${imageVersion}` : image, Astro.site);
 const SITE_NAME = 'Studio Mimine';
 const organization = {
   '@context': 'https://schema.org',

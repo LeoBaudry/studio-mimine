@@ -16,6 +16,8 @@ interface Item {
   title: string;
   text: string;
   image?: string;
+  /** desktop : point de la photo gardé visible (object-position), ex. '50% 25%' pour la tête */
+  position?: string;
 }
 interface Props {
   /** titre de section (facultatif : absent si la section précédente l'introduit déjà) */
@@ -75,13 +77,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
                 src={item.image}
                 alt=""
                 loading="lazy"
-                class="size-full object-cover brightness-[0.85]"
+                style={item.position ? `--pos: ${item.position}` : undefined}
+                class="size-full object-cover brightness-[0.85] md:object-[var(--pos,50%_50%)]"
               />
             </div>
           )}
           <div class="absolute inset-x-4 top-4 flex items-baseline justify-between gap-4 font-mono text-xs uppercase">
             <h3 class="rounded-[3px] bg-mimine-black px-2 py-1 md:rounded-none">{item.title}</h3>
-            <span class="rounded-[3px] bg-mimine-black px-2 py-1 md:rounded-none">{pad(i + 1)}</span>
+            <span class="rounded-[3px] bg-mimine-black px-2 py-1 md:rounded-none">
+              {pad(i + 1)}
+            </span>
           </div>
           <p class="rows__fallback-text absolute inset-x-4 bottom-4 max-w-md rounded-[3px] bg-mimine-black px-2 py-1 text-sm md:rounded-none">
             {item.text}

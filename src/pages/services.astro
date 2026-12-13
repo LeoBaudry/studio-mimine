@@ -1,31 +1,56 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Section from '@/components/Section.astro';
+import PageIntro from '@/components/PageIntro.astro';
+import SectionTitle from '@/components/SectionTitle.astro';
 import ExpandingRows from '@/components/ExpandingRows.astro';
+import RollLink from '@/components/RollLink.astro';
 import { SERVICES } from '@/data/fake';
 
-const steps = ['On se rencontre', 'On bidouille', 'On affine', 'On lance'];
+const steps = [
+  {
+    title: 'On se rencontre',
+    text: 'Un café, vos envies, vos contraintes, et une première idée de ce qui pourrait vous ressembler.',
+  },
+  {
+    title: 'On bidouille',
+    text: 'Croquis, essais d’impression et maquettes rapides, pour explorer plusieurs pistes avant d’en choisir une.',
+  },
+  {
+    title: 'On affine',
+    text: 'La piste retenue est travaillée avec vous dans le détail, jusqu’à ce que chaque élément tienne debout.',
+  },
+  {
+    title: 'On lance',
+    text: 'Fichiers, impressions ou site en ligne livrés, et un coup de main pour les premiers pas.',
+  },
+];
 ---
 
-<BaseLayout title="Services — Studio Mimine">
-  <Section class="">
-    <h1 data-anim="split" class="text-7xl leading-[0.85] font-black uppercase md:text-[12vw]">
-      Services
-    </h1>
-    <p class="mt-8 max-w-md text-lg">
-      De l’identité au site web, on accompagne les projets du premier croquis au lancement.
-    </p>
-  </Section>
+<BaseLayout title="Services, Studio Mimine">
+  <PageIntro label="Ce qu’on fait" title="Services">
+    De l’identité au site web, on accompagne chaque projet du premier croquis jusqu’au lancement,
+    avec la même petite équipe du début à la fin.
+    <RollLink
+      slot="actions"
+      href="/agence"
+      label="Découvrir le studio"
+      icon="arrow"
+      class="gap-3 rounded-[3px] bg-mimine-acid px-7 py-4 font-mono text-sm text-mimine-black uppercase"
+    />
+  </PageIntro>
+
   <ExpandingRows title="Ce que l’atelier sait faire" items={SERVICES} />
-  <Section>
-    <h2 class="mb-10 text-5xl font-black uppercase md:text-7xl">Méthode</h2>
-    <ol class="grid gap-6 md:grid-cols-4">
-      {steps.map((step, i) => (
-        <li data-anim="reveal" class="p-6">
-          <span class="text-5xl font-black">{i + 1}</span>
-          <p class="mt-4 text-xl font-bold uppercase">{step}</p>
+
+  <!-- Méthode -->
+  <section class="relative bg-mimine-black px-5 py-20 md:px-12 md:py-32">
+    <SectionTitle>Comment un projet avance</SectionTitle>
+    <ol class="mt-10 grid gap-x-8 md:mt-16 md:grid-cols-4">
+      {steps.map((step) => (
+        <li data-anim="reveal" class="border-t border-mimine-cream/15 py-8 md:pr-4">
+          <h2 class="text-2xl tracking-tight md:text-3xl">{step.title}</h2>
+          <p class="mt-4 leading-snug opacity-80">{step.text}</p>
         </li>
       ))}
     </ol>
-  </Section>
+  </section>
 </BaseLayout>

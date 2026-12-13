@@ -99,7 +99,12 @@ export const initCursorBadge: AnimationInit = (scope, { reduceMotion }) => {
         // Les yeux se ferment complètement, restent fermés un instant, puis se rouvrent.
         gsap
           .timeline({ repeat: Math.random() < twice ? 1 : 0, repeatDelay: 0.08 })
-          .to(eyes, { scaleY: 0.05, transformOrigin: '50% 60%', duration: close, ease: 'power2.in' })
+          .to(eyes, {
+            scaleY: 0.05,
+            transformOrigin: '50% 60%',
+            duration: close,
+            ease: 'power2.in',
+          })
           .to(eyes, { scaleY: 1, duration: open, ease: 'power2.out' }, `+=${hold}`);
       }
       blink.delay(gsap.utils.random(BADGE.blink.min, BADGE.blink.max)).restart(true);
@@ -109,7 +114,12 @@ export const initCursorBadge: AnimationInit = (scope, { reduceMotion }) => {
     // Clic : écrasement + yeux plissés, puis rebond au relâchement.
     const onDown = () => {
       pressed = true;
-      gsap.to(badge, { scale: BADGE.press.scale, duration: BADGE.press.duration, ease: 'power3.out', overwrite: 'auto' });
+      gsap.to(badge, {
+        scale: BADGE.press.scale,
+        duration: BADGE.press.duration,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
       gsap.to(eyes, { scaleY: 0.25, transformOrigin: '50% 60%', duration: 0.12, overwrite: true });
     };
     const onUp = () => {

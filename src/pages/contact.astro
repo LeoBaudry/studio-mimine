@@ -1,67 +1,83 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Section from '@/components/Section.astro';
+import PageIntro from '@/components/PageIntro.astro';
+import SectionTitle from '@/components/SectionTitle.astro';
+import RollLink from '@/components/RollLink.astro';
+
+const email = 'bonjour@studio-mimine.fr';
+const field =
+  'w-full border-b border-mimine-cream/25 bg-transparent py-3 text-xl tracking-tight transition-colors outline-none placeholder:text-mimine-cream/30 focus:border-mimine-acid focus-visible:outline-none md:text-2xl';
+const label = 'grid gap-2 font-mono text-xs uppercase';
 ---
 
-<BaseLayout title="Contact — Studio Mimine">
-  <Section class="">
-    <h1 data-anim="split" class="text-7xl leading-[0.85] font-black uppercase md:text-[12vw]">
-      On en parle ?
-    </h1>
-    <a
-      href="mailto:bonjour@studio-mimine.fr"
-      class="mt-8 w-fit text-2xl font-bold underline md:text-4xl"
-    >
-      bonjour@studio-mimine.fr
-    </a>
-  </Section>
+<BaseLayout title="Contact, Studio Mimine">
+  <PageIntro label="Écrire au studio" title="On en parle ?" />
 
-  <Section class="md:flex-row md:items-center md:gap-16">
-    <!-- Formulaire factice : pas encore branché -->
-    <form class="grid w-full max-w-xl gap-4" onsubmit="return false">
-      <label class="grid gap-1 text-sm font-bold uppercase">
-        Nom
-        <input
-          type="text"
-          name="nom"
-          class="border-2 border-mimine-cream bg-transparent p-3 font-normal normal-case"
-        />
-      </label>
-      <label class="grid gap-1 text-sm font-bold uppercase">
-        E-mail
-        <input
-          type="email"
-          name="email"
-          class="border-2 border-mimine-cream bg-transparent p-3 font-normal normal-case"
-        />
-      </label>
-      <label class="grid gap-1 text-sm font-bold uppercase">
-        Votre projet
-        <textarea
-          name="message"
-          rows="5"
-          class="border-2 border-mimine-cream bg-transparent p-3 font-normal normal-case"
-        ></textarea>
-      </label>
-      <button
-        type="submit"
-        class="w-fit bg-mimine-cream px-8 py-4 font-bold text-mimine-black uppercase"
+  <!-- Le mail en vedette, copiable -->
+  <section class="relative bg-mimine-black px-5 pb-20 md:px-12 md:pb-32">
+    <div class="relative inline-flex flex-col items-start gap-4 md:flex-row md:items-end md:gap-8">
+      <a
+        href={`mailto:${email}`}
+        class="text-3xl tracking-tight break-all transition-colors hover:text-mimine-acid md:text-7xl"
       >
-        Envoyer
+        {email}
+      </a>
+      <button
+        type="button"
+        data-copy={email}
+        class="shrink-0 font-mono text-xs uppercase opacity-60 transition-opacity hover:opacity-100 md:mb-3"
+      >
+        [ Copier l’adresse ]
       </button>
+      <!-- Tampon affiché après la copie (copy.ts) -->
+      <span
+        data-copy-stamp
+        aria-hidden="true"
+        class="pointer-events-none absolute top-1/2 left-1/2 rounded-[3px] border-2 border-mimine-acid bg-mimine-black px-6 py-3 font-mono text-2xl whitespace-nowrap text-mimine-acid uppercase opacity-0 md:border-4 md:px-10 md:py-5 md:text-5xl"
+      >
+        Copié !
+      </span>
+      <span data-copy-status class="sr-only" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <!-- Formulaire + infos -->
+  <section class="relative grid gap-16 bg-mimine-black px-5 pb-24 md:grid-cols-12 md:gap-8 md:px-12 md:pb-40">
+    <!-- Formulaire factice : pas encore branché -->
+    <form class="grid gap-10 md:col-span-7" onsubmit="return false">
+      <SectionTitle>Parlez-nous de votre projet</SectionTitle>
+      <label class={label}>
+        <span class="opacity-60">Nom</span>
+        <input type="text" name="nom" autocomplete="name" class={field} />
+      </label>
+      <label class={label}>
+        <span class="opacity-60">E-mail</span>
+        <input type="email" name="email" autocomplete="email" class={field} />
+      </label>
+      <label class={label}>
+        <span class="opacity-60">Votre projet</span>
+        <textarea name="message" rows="4" class:list={[field, 'resize-none']}></textarea>
+      </label>
+      <RollLink
+        type="submit"
+        label="Envoyer"
+        icon="arrow"
+        class="w-fit gap-3 rounded-[3px] bg-mimine-acid px-7 py-4 font-mono text-sm text-mimine-black uppercase"
+      />
     </form>
-    <div data-anim="reveal" class="mt-12 md:mt-0">
-      <p class="text-3xl font-black uppercase">Passez au studio</p>
-      <p class="mt-4">
+
+    <div data-anim="reveal" class="md:col-span-4 md:col-start-9">
+      <SectionTitle>Passer au studio</SectionTitle>
+      <p class="mt-8 text-2xl leading-snug tracking-tight md:text-3xl">
         4 place Tharradin
         <br />
         25200 Montbéliard
       </p>
-      <p class="mt-4">
-        Du lundi au vendredi, 9h–18h.
+      <p class="mt-6 leading-snug opacity-80">
+        Du lundi au vendredi, de 9 h à 18 h.
         <br />
-        Le chat est là le mercredi.
+        Mimine est là le mercredi.
       </p>
     </div>
-  </Section>
+  </section>
 </BaseLayout>

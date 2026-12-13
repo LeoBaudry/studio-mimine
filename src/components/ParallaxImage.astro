@@ -1,0 +1,150 @@
+---
+/**
+ * Photo en grand avec parallaxe de profondeur (img-auto-parallax) : le premier plan
+ * glisse devant le fond au survol (ou en inclinant le téléphone).
+ * La profondeur est précalculée au build (`npm run depth`) : l'image doit être dans
+ * public/img/parallax/ avec son `.depth.png` à côté, aucun modèle n'est téléchargé.
+ * Reduced motion : image fixe.
+ */
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  /** déplacement max, en part de la hauteur de l'image (0 à 0,3) */
+  strength?: number;
+  /** force sur écran tactile (gyroscope) : plus marquée pour que l'effet se voie */
+  strengthTouch?: number;
+  /** mobile : point de l'image gardé au centre du cadrage (object-position), ex. '66% 50%' */
+  mobilePosition?: string;
+  /** true si l'image est visible dès l'arrivée sur la page */
+  eager?: boolean;
+  class?: string;
+}
+const {
+  src,
+  alt,
+  width,
+  height,
+  strength = 0.02,
+  strengthTouch = 0.045,
+  mobilePosition = '50% 50%',
+  eager = false,
+  class: className,
+} = Astro.props;
+const depth = src.replace(/\.[a-z]+$/i, '.depth.png');
+---
+
+<!-- Mobile : cadre moins haut (la photo est en paysage), centré sur `mobilePosition` -->
+<div
+  data-parallax-image
+  data-strength-touch={strengthTouch}
+  class:list={['relative h-[65svh] w-full overflow-hidden md:h-svh', className]}
+  style={`--pos-mobile: ${mobilePosition}`}
+>
+  <img-auto-parallax
+    src={src}
+    src-depth={depth}
+    alt={alt}
+    width={width}
+    height={height}
+    strength={strength}
+    trigger="hover gyro"
+    loading={eager ? 'eager' : 'lazy'}
+    class="block size-full object-cover object-[var(--pos-mobile)] md:object-center"
+  ></img-auto-parallax>
+
+  <!-- Écran tactile : invite à toucher la photo puis incliner le téléphone (gyroscope) -->
+  <button
+    type="button"
+    data-tilt-hint
+    hidden
+    class="absolute bottom-4 left-4 flex items-center gap-3 rounded-[3px] bg-mimine-acid px-4 py-3 font-mono text-xs text-mimine-black uppercase"
+  >
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.4"
+      class="tilt-hint__phone size-5"
+      aria-hidden="true"
+    >
+      <rect x="4.5" y="1.5" width="7" height="13" rx="1.5"></rect>
+      <path d="M7 12.5 H9" stroke-linecap="round"></path>
+    </svg>
+    <span data-tilt-hint-label>Touchez, puis inclinez</span>
+  </button>
+</div>
+
+<style>
+  /* Le téléphone de l'invite se balance, comme le geste attendu */
+  .tilt-hint__phone {
+    animation: tilt-hint 1.6s ease-in-out infinite;
+  }
+  @keyframes tilt-hint {
+    0%,
+    100% {
+      transform: rotate(-18deg);
+    }
+    50% {
+      transform: rotate(18deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tilt-hint__phone {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import 'img-auto-parallax/define';
+  import { getGyroPermission, requestGyroPermission } from 'img-auto-parallax';
+  import { prefersReducedMotion } from '@/scripts/motion';
+
+  /**
+   * Relancé à chaque page (ClientRouter) :
+   * - reduced motion : image fixe ;
+   * - écran tactile : force plus marquée (l'effet suit l'inclinaison du téléphone) et
+   *   bouton d'invite. Toucher le bouton demande l'accès au gyroscope (iPhone),
+   *   puis il disparaît après quelques secondes.
+   */
+  const setup = () => {
+    document.querySelectorAll<HTMLElement>('[data-parallax-image]').forEach((box) => {
+      const image = box.querySelector('img-auto-parallax');
+      const hint = box.querySelector<HTMLButtonElement>('[data-tilt-hint]');
+      const label = box.querySelector<HTMLElement>('[data-tilt-hint-label]');
+      if (!image || box.dataset.ready) return; // déjà préparé (1er chargement : deux appels)
+      box.dataset.ready = '1';
+
+      if (prefersReducedMotion()) {
+        image.setAttribute('disabled', '');
+        return;
+      }
+      if (!window.matchMedia('(pointer: coarse)').matches) return;
+
+      image.setAttribute('strength', box.dataset.strengthTouch ?? '0.045');
+      const permission = getGyroPermission();
+      if (!hint || !label || permission === 'unavailable' || permission === 'denied') return;
+
+      hint.hidden = false;
+      const dismiss = () => setTimeout(() => (hint.hidden = true), 2500);
+      if (permission !== 'prompt') label.textContent = 'Inclinez le téléphone';
+      hint.addEventListener(
+        'click',
+        async () => {
+          const result = permission === 'prompt' ? await requestGyroPermission() : permission;
+          if (result === 'denied' || result === 'unavailable') {
+            hint.hidden = true;
+            return;
+          }
+          label.textContent = 'Inclinez le téléphone';
+          dismiss();
+        },
+        { once: true },
+      );
+    });
+  };
+  setup();
+  document.addEventListener('astro:page-load', setup);
+</script>

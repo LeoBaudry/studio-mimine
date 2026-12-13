@@ -36,7 +36,9 @@ export const initSnap: AnimationInit = (scope) => {
 
   const snap = new Snap(lenis, { type: 'proximity', ...SNAP });
 
-  const markers = sections.map((section) => ScrollTrigger.create({ trigger: section, start: 'top top' }));
+  const markers = sections.map((section) =>
+    ScrollTrigger.create({ trigger: section, start: 'top top' }),
+  );
   let removers: (() => void)[] = [];
   const sync = () => {
     removers.forEach((remove) => remove());

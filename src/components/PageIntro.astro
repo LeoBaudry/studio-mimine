@@ -1,0 +1,38 @@
+---
+/**
+ * En-tête des pages intérieures : titre de section à moustache, grand titre (lettres
+ * qui montent) et, en slot, une phrase d'introduction révélée ligne par ligne.
+ * Slot nommé `actions` : un CTA centré sous la phrase.
+ */
+import SectionTitle from '@/components/SectionTitle.astro';
+
+interface Props {
+  /** libellé descriptif du titre de section (avec la moustache) */
+  label: string;
+  title: string;
+}
+const { label, title } = Astro.props;
+---
+
+<section class="relative bg-mimine-black px-5 pt-36 pb-16 md:px-12 md:pt-56 md:pb-28">
+  <SectionTitle>{label}</SectionTitle>
+  <h1
+    data-anim="split"
+    class="mt-6 text-6xl leading-[0.9] font-medium tracking-tighter md:text-[10vw]"
+  >
+    {title}
+  </h1>
+  {Astro.slots.has('default') && (
+    <p
+      data-anim="lines"
+      class="mt-10 max-w-5xl text-xl leading-snug tracking-tight md:mt-16 md:text-5xl md:leading-tight"
+    >
+      <slot />
+    </p>
+  )}
+  {Astro.slots.has('actions') && (
+    <div class="mt-10 flex justify-center md:mt-14">
+      <slot name="actions" />
+    </div>
+  )}
+</section>

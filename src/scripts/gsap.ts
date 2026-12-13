@@ -8,5 +8,7 @@ import { SplitText } from 'gsap/SplitText';
 import { Flip } from 'gsap/Flip';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
+// Mobile : la barre d'adresse qui apparaît / disparaît ne relance pas tous les calculs.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export { gsap, ScrollTrigger, SplitText, Flip };

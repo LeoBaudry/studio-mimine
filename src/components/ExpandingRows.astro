@@ -27,7 +27,14 @@ const { title, items } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<section data-rows class="rows relative bg-mimine-black px-5 py-20 md:px-12 md:py-32">
+<section
+  data-rows
+  class:list={[
+    'rows relative bg-mimine-black px-5 pb-20 md:px-12 md:py-32',
+    // Sans titre (accueil) : la section suit directement un texte, peu d'espace en mobile.
+    title ? 'pt-20' : 'pt-0',
+  ]}
+>
   <div class="rows__inner">
     <!-- Colonne gauche : infos de la row active, changées dans des fentes -->
     <aside class="rows__aside flex-col gap-6">
@@ -73,10 +80,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
             </div>
           )}
           <div class="absolute inset-x-4 top-4 flex items-baseline justify-between gap-4 font-mono text-xs uppercase">
-            <h3 class="bg-mimine-black px-2 py-1">{item.title}</h3>
-            <span class="bg-mimine-black px-2 py-1">{pad(i + 1)}</span>
+            <h3 class="rounded-[3px] bg-mimine-black px-2 py-1 md:rounded-none">{item.title}</h3>
+            <span class="rounded-[3px] bg-mimine-black px-2 py-1 md:rounded-none">{pad(i + 1)}</span>
           </div>
-          <p class="rows__fallback-text absolute inset-x-4 bottom-4 max-w-md bg-mimine-black px-2 py-1 text-sm">
+          <p class="rows__fallback-text absolute inset-x-4 bottom-4 max-w-md rounded-[3px] bg-mimine-black px-2 py-1 text-sm md:rounded-none">
             {item.text}
           </p>
         </li>

@@ -46,6 +46,10 @@
 .js [data-preloader] {
   display: flex;
 }
+/* Pas de scroll tant que le préloader est là (retiré du DOM à sa sortie) */
+html.js:has([data-preloader]) {
+  overflow: clip;
+}
 
 /* Scrollbar native masquée : remplacée par ScrollCat.astro sur desktop */
 html {

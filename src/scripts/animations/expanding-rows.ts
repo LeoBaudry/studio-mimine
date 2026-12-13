@@ -154,7 +154,6 @@ export const initExpandingRows: AnimationInit = (scope, { reduceMotion, isDeskto
         start: 'top top',
         end: () => `+=${last * ROWS.scrollPerRow * window.innerHeight}`,
         pin: true,
-        pinType: 'transform',
         scrub: ROWS.scrub,
         invalidateOnRefresh: true,
         onRefresh: () => (size(), render()),

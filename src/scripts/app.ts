@@ -23,11 +23,13 @@ initScrollCat();
 
 // Préloader : seulement au premier chargement ; les animations de la page attendent sa sortie.
 let preloading: Promise<void> | null = runPreloader();
+// Scroll bloqué pendant le préloader : Lenis stoppé tout de suite (le CSS bloque aussi
+// le scroll natif, voir global.css), relancé sur astro:page-load quand il sort.
+getLenis()?.stop();
 
 // --- À chaque page (premier chargement compris) ------------------------------
 document.addEventListener('astro:page-load', async () => {
   if (preloading) {
-    getLenis()?.stop();
     await preloading;
     preloading = null;
     getLenis()?.start();

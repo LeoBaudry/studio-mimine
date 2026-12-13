@@ -1,12 +1,16 @@
 import { gsap, ScrollTrigger } from '@/scripts/gsap';
+import { isSnapping } from './snap';
 import type { AnimationInit } from './types';
 
 /* ------------------------------ Réglages ------------------------------ */
 const TOP_LOGO = {
   /** toujours visible en dessous de cette position (px) */
   top: 80,
-  /** distance à parcourir dans un même sens avant de réagir (px) */
-  tolerance: 10,
+  /**
+   * Tolérance : distance scrollée dans un même sens avant de réagir (px), environ
+   * deux crans de molette. Une fois atteinte, l'animation part tout de suite.
+   */
+  tolerance: 120,
   /** sortie du masque (% de la hauteur du logo) */
   distance: 110,
   /** inclinaison pendant le glissement (deg, 25 max) : fausse perspective */
@@ -15,7 +19,7 @@ const TOP_LOGO = {
    *  plus petit = trapèze plus marqué */
   perspective: 100,
   /** sortie : monte, forme \ / */
-  out: { duration: 0.5, ease: 'power3.in' },
+  out: { duration: 0.45, ease: 'power2.out' },
   /** entrée : redescend, forme \ / puis à plat */
   in: { duration: 0.6, ease: 'power3.out' },
 };
@@ -61,6 +65,7 @@ export const initTopLogo: AnimationInit = (scope, { reduceMotion }) => {
   };
 
   // Sens du scroll (ScrollTrigger, synchronisé avec Lenis), avec tolérance.
+  // Les calages du scroll-snap sont ignorés : seul le geste de l'utilisateur compte.
   let travel = 0;
   let last = window.scrollY;
   ScrollTrigger.create({
@@ -71,6 +76,10 @@ export const initTopLogo: AnimationInit = (scope, { reduceMotion }) => {
       const delta = y - last;
       last = y;
       if (y < TOP_LOGO.top) return show(true);
+      // Calage du scroll-snap : son mouvement est ignoré, mais la distance déjà
+      // scrollée par l'utilisateur est conservée (sinon, dans une zone où le snap
+      // se déclenche après chaque cran, la tolérance n'était jamais atteinte).
+      if (isSnapping()) return;
       travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
       if (travel > TOP_LOGO.tolerance) show(false);
       else if (travel < -TOP_LOGO.tolerance) show(true);

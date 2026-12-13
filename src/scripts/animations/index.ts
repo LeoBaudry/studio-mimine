@@ -19,6 +19,7 @@ import { initSnap } from './snap';
 import { initCursorBadge } from './cursor-badge';
 import { initFooter } from './footer';
 import { initExpandingRows } from './expanding-rows';
+import { initRollLinks } from './roll-link';
 
 const ANIMATIONS: AnimationInit[] = [
   initSplitTitles,
@@ -34,6 +35,7 @@ const ANIMATIONS: AnimationInit[] = [
   initFooter,
   initSnap,
   initCursorBadge,
+  initRollLinks,
 ];
 
 let mm: gsap.MatchMedia | null = null;

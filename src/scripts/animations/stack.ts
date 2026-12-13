@@ -14,13 +14,28 @@ const STACK = {
  * <section data-stack> : chaque section monte depuis le bas par-dessus la précédente,
  * d'abord plus étroite puis pleine largeur. La précédente reste épinglée et s'assombrit
  * sous un voile noir (elle reste opaque : rien ne transparaît derrière).
- * pinType 'transform' : reste correct quand <main> est réduit par le menu.
+ * Épinglage en position fixed (fluide même en scroll natif : clavier, clic molette).
+ * Le menu recale ces sections quand il réduit <main> (voir Nav/nav.ts).
  */
 export const initStack: AnimationInit = (scope, { reduceMotion }) => {
   if (reduceMotion) return;
 
   const sections = [...scope.querySelectorAll<HTMLElement>('[data-stack]')];
   sections.forEach((section, i) => gsap.set(section, { position: 'relative', zIndex: i + 1 }));
+
+  // Ce qui suit la dernière section empilée (rangées, footer…) passe au-dessus de la
+  // pile. Sinon, quand cette dernière section est plus courte que l'écran (mobile),
+  // la section épinglée derrière reste visible sous elle et recouvre la suite.
+  const followers: HTMLElement[] = [];
+  let next = sections.at(-1)?.nextElementSibling;
+  while (next instanceof HTMLElement) {
+    followers.push(next);
+    next = next.nextElementSibling;
+  }
+  followers.forEach((el) => {
+    if (getComputedStyle(el).position === 'static') gsap.set(el, { position: 'relative' });
+    gsap.set(el, { zIndex: sections.length + 1 });
+  });
 
   const veils: HTMLElement[] = [];
 
@@ -35,7 +50,6 @@ export const initStack: AnimationInit = (scope, { reduceMotion }) => {
       end: 'top top',
       pin: true,
       pinSpacing: false,
-      pinType: 'transform',
       invalidateOnRefresh: true,
     });
 

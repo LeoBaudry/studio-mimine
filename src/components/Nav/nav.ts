@@ -82,6 +82,8 @@ const CROSS = [
 ];
 
 const getMain = () => document.getElementById('main');
+/** sections épinglées recalées pendant que le menu est ouvert */
+let pinned: HTMLElement[] = [];
 const visibleCards = () => cards.filter((card) => !card.hidden);
 
 function setClosedState() {
@@ -148,6 +150,14 @@ function open() {
   const visibleTop = -rect.top;
   const visibleBottom = rect.height - (visibleTop + vh);
 
+  // Sections épinglées (position fixed) : une fois <main> transformé, « fixed » se
+  // repère sur <main> et plus sur l'écran. On les recale à l'endroit où elles sont
+  // vues (propriété CSS translate, indépendante des transforms GSAP).
+  pinned = ScrollTrigger.getAll()
+    .map((trigger) => trigger.pin)
+    .filter((pin): pin is HTMLElement => !!pin && getComputedStyle(pin).position === 'fixed');
+  pinned.forEach((pin) => (pin.style.translate = `0 ${visibleTop}px`));
+
   timeline = gsap.timeline({ onComplete: done });
   timeline
     // Réglages instantanés (pas animés) : <main> passe au-dessus du fond neutre,
@@ -180,6 +190,8 @@ function finishClose() {
     main.inert = false;
     gsap.set(main, { clearProps: 'all' });
   }
+  pinned.forEach((pin) => (pin.style.translate = ''));
+  pinned = [];
   setClosedState();
   setAria(false);
   isOpen = busy = false;

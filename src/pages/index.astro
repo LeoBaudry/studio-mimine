@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionTitle from '@/components/SectionTitle.astro';
 import CatFace from '@/components/CatFace.astro';
 import ExpandingRows from '@/components/ExpandingRows.astro';
+import RollLink from '@/components/RollLink.astro';
 import { SERVICES } from '@/data/fake';
 
 const photos = ['grumpy', 'lying', 'plant', 'wc', 'box'];
@@ -12,20 +13,20 @@ const ring = 'Ouvrir la Miminothèque';
 const section = 'relative bg-mimine-black';
 ---
 
-<BaseLayout title="Studio Mimine, agence de communication">
+<BaseLayout title="Studio Mimine, studio de communication">
   <!-- Hero : image plein écran qui dépasse largement en bas, parallaxe -->
-  <section data-snap class="relative h-[135svh] overflow-hidden">
+  <section class="relative h-[135svh] overflow-hidden">
     <div
       data-anim="parallax"
       data-speed="18"
       data-start="top top"
-      class="absolute inset-x-0 top-0 h-[120%]"
+      class="absolute inset-x-0 top-0 h-full md:h-[120%]"
     >
       <img
         src="/img/mimine/hero.webp"
         alt="Mimine, la chatte du studio, allongée sur un plaid"
         fetchpriority="high"
-        class="size-full object-cover"
+        class="size-full object-cover object-[85%_50%] md:object-center"
       />
     </div>
     <h1
@@ -45,16 +46,16 @@ const section = 'relative bg-mimine-black';
     <SectionTitle class="md:col-span-3">Le studio</SectionTitle>
     <div class="md:col-span-8">
       <p data-anim="lines" class="text-xl leading-snug tracking-tight md:text-5xl md:leading-tight">
-        Studio Mimine est une petite agence de communication installée à Montbéliard, qui dessine
+        Studio Mimine est un petit studio de communication installé à Montbéliard, qui dessine
         des identités, des sites et des campagnes pour les marques qui préfèrent marquer les esprits
         plutôt que remplir les fils d’actualité.
       </p>
-      <a
+      <RollLink
         href="/contact"
-        class="mt-12 inline-flex items-center gap-3 rounded-[3px] bg-mimine-acid px-7 py-4 font-mono text-sm text-mimine-black uppercase"
-      >
-        Démarrer un projet <span aria-hidden="true">→</span>
-      </a>
+        label="Démarrer un projet"
+        icon="arrow"
+        class="mt-12 gap-3 rounded-[3px] bg-mimine-acid px-7 py-4 font-mono text-sm text-mimine-black uppercase"
+      />
     </div>
   </section>
 
@@ -114,15 +115,15 @@ const section = 'relative bg-mimine-black';
   <section
     data-snap
     data-stack
-    class:list={[section, 'grid gap-6 px-5 py-20 md:grid-cols-12 md:gap-8 md:px-12 md:py-48']}
+    class:list={[section, 'grid gap-6 px-5 py-20 pb-8 md:grid-cols-12 md:gap-8 md:px-12 md:py-48']}
   >
     <SectionTitle class="md:col-span-3">Ce qui sort de l’atelier</SectionTitle>
     <p
       data-anim="lines"
       class="text-2xl leading-[1.1] tracking-tight md:col-span-9 md:text-7xl md:leading-[1.05]"
     >
-      On dessine, on code et on lance chaque projet avec le même soin, sans template ni effet de
-      mode, et avec le tempérament d’une chatte qui n’aime pas grand monde mais n’oublie personne.
+      Du premier croquis au site en ligne, on garde la main sur tout et on prend le temps qu’il
+      faut, quitte à recommencer quand Mimine n’a pas l’air convaincue.
     </p>
   </section>
 

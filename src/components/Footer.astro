@@ -5,13 +5,10 @@
  * monte avec les infos. Animation : src/scripts/animations/footer.ts.
  */
 import CatFace from '@/components/CatFace.astro';
+import RollLink from '@/components/RollLink.astro';
 import { NAV_PAGES } from '@/components/Nav/pages';
 
-const links = [
-  { href: 'https://www.instagram.com/', label: 'Instagram' },
-  { href: 'https://www.linkedin.com/', label: 'LinkedIn' },
-  { href: '/mentions-legales', label: 'Mentions légales' },
-];
+const isHome = Astro.url.pathname === '/';
 ---
 
 <footer data-footer class="relative h-[230svh] bg-mimine-black">
@@ -31,14 +28,15 @@ const links = [
       class="absolute inset-x-6 top-[16svh] mx-auto flex max-w-5xl flex-col items-center text-center"
     >
       <p data-anim="lines" class="text-3xl leading-[1.05] tracking-tighter md:text-7xl">
-        Un projet qui mérite du <span class="whitespace-nowrap">caractère ?</span> Écrivez-nous, Mimine lira par-dessus notre épaule.
+        Un projet qui mérite du <span class="whitespace-nowrap">caractère ?</span> Écrivez-nous,
+        Mimine lira par-dessus notre épaule.
       </p>
-      <a
+      <RollLink
         href="/contact"
-        class="mt-6 inline-flex items-center gap-3 rounded-[3px] bg-mimine-acid px-5 py-3 md:mt-10 md:px-7 md:py-4 font-mono text-sm text-mimine-black uppercase"
-      >
-        Démarrer un projet <span aria-hidden="true">→</span>
-      </a>
+        label="Démarrer un projet"
+        icon="arrow"
+        class="mt-6 gap-3 rounded-[3px] bg-mimine-acid px-5 py-3 md:mt-10 md:px-7 md:py-4 font-mono text-sm text-mimine-black uppercase"
+      />
     </div>
 
     <!-- Panneau verre dépoli avec les infos -->
@@ -47,47 +45,49 @@ const links = [
       class="absolute inset-x-3 bottom-3 grid grid-rows-[auto_1fr_auto] gap-5 rounded-[3px] border border-mimine-cream/15 bg-mimine-black/35 p-5 backdrop-blur-2xl md:inset-x-6 md:bottom-6 md:h-[54svh] md:gap-6 md:p-8"
     >
       <nav aria-label="Pied de page">
-        <ul
-          class="grid grid-cols-2 gap-x-4 gap-y-3 font-mono text-[11px] tracking-[0.2em] uppercase md:flex md:flex-wrap md:justify-between md:gap-x-6 md:gap-y-2 md:text-xs md:tracking-[0.3em]"
-        >
+        <ul class="grid grid-cols-2 gap-x-4 gap-y-3 font-mono text-[11px] tracking-[0.2em] uppercase md:flex md:flex-wrap md:justify-between md:gap-x-6 md:gap-y-2 md:text-xs md:tracking-[0.3em]">
           {NAV_PAGES.map((page) => (
             <li>
-              <a href={page.href} class="transition-colors hover:text-mimine-acid">
-                [&nbsp;{page.title}&nbsp;]
-              </a>
+              <RollLink
+                href={page.href}
+                label={page.title}
+                icon="brackets"
+                class="transition-colors hover:text-mimine-acid"
+              />
             </li>
           ))}
         </ul>
       </nav>
 
       <!-- Mobile : chat + mail empilés en bas du panneau ; desktop : chat à gauche, mail à droite -->
-      <div
-        class="flex flex-col justify-end gap-4 border-t border-mimine-cream/15 pt-5 md:grid md:grid-cols-12 md:items-center md:gap-6 md:border-0 md:pt-0"
-      >
-        <CatFace class="w-16 text-mimine-acid md:col-span-4 md:w-36 md:pl-[4vw]" />
+      <div class="flex flex-col justify-end gap-4 border-t border-mimine-cream/15 pt-5 md:grid md:grid-cols-12 md:items-center md:gap-6 md:border-0 md:pt-0">
+        <!-- Tête de Mimine : retour à l'accueil, ou en haut de page si on y est déjà -->
+        <a
+          href={isHome ? '#' : '/'}
+          data-footer-home={isHome ? 'top' : undefined}
+          aria-label={isHome ? 'Remonter en haut de la page' : 'Retour à l’accueil'}
+          class="block w-16 self-start text-mimine-cream transition-colors duration-300 hover:text-mimine-acid md:col-span-4 md:w-24 md:self-center"
+        >
+          <CatFace class="w-full" />
+        </a>
         <div class="md:col-span-8 md:text-right">
           <p class="font-mono text-xs uppercase opacity-60">Écrire au studio</p>
           <a
             href="mailto:bonjour@studio-mimine.fr"
-            class="mt-2 block text-lg tracking-tight break-all transition-colors hover:text-mimine-acid md:mt-3 md:text-5xl"
+            class="mt-2 block text-lg tracking-tight transition-colors hover:text-mimine-acid md:mt-3 md:text-5xl"
           >
             bonjour@studio-mimine.fr
           </a>
         </div>
       </div>
 
-      <div
-        class="flex flex-col gap-3 font-mono text-[11px] uppercase md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-8 md:gap-y-2 md:text-xs"
-      >
-        <ul class="flex flex-wrap gap-x-6 gap-y-1">
-          {links.map((link) => (
-            <li>
-              <a href={link.href} class="hover:text-mimine-acid">
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+      <div class="flex flex-col gap-3 font-mono text-[11px] uppercase md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-8 md:gap-y-2 md:text-xs">
+        <RollLink
+          href="/mentions-legales"
+          label="Mentions légales"
+          icon="brackets"
+          class="self-start transition-colors hover:text-mimine-acid md:self-auto"
+        />
         <p class="opacity-60">© {new Date().getFullYear()} Studio Mimine, Montbéliard</p>
       </div>
     </div>

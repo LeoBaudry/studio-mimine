@@ -11,7 +11,17 @@ const BADGE = {
    */
   speed: 1400,
   /** clignement des yeux : intervalle aléatoire (s), durée d'un battement (s) */
-  blink: { min: 1.8, max: 5.5, duration: 0.07 },
+  blink: {
+    /** intervalle aléatoire entre deux clignements (s) */
+    min: 1.8,
+    max: 5.5,
+    /** fermeture, yeux fermés, réouverture (s) */
+    close: 0.14,
+    hold: 0.12,
+    open: 0.24,
+    /** probabilité d'un double clignement */
+    twice: 0.25,
+  },
   /** clic : le badge s'écrase, Mimine plisse les yeux */
   press: { scale: 0.86, duration: 0.18 },
   /** espace entre deux lettres (unités du viewBox) */
@@ -85,15 +95,12 @@ export const initCursorBadge: AnimationInit = (scope, { reduceMotion }) => {
     let pressed = false;
     const blink = gsap.delayedCall(1, function next() {
       if (!pressed && eyes.length) {
-        const twice = Math.random() < 0.25;
-        gsap.to(eyes, {
-          scaleY: 0.1,
-          transformOrigin: '50% 60%',
-          duration: BADGE.blink.duration,
-          ease: 'power2.in',
-          yoyo: true,
-          repeat: twice ? 3 : 1,
-        });
+        const { close, hold, open, twice } = BADGE.blink;
+        // Les yeux se ferment complètement, restent fermés un instant, puis se rouvrent.
+        gsap
+          .timeline({ repeat: Math.random() < twice ? 1 : 0, repeatDelay: 0.08 })
+          .to(eyes, { scaleY: 0.05, transformOrigin: '50% 60%', duration: close, ease: 'power2.in' })
+          .to(eyes, { scaleY: 1, duration: open, ease: 'power2.out' }, `+=${hold}`);
       }
       blink.delay(gsap.utils.random(BADGE.blink.min, BADGE.blink.max)).restart(true);
     });

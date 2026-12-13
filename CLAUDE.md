@@ -1,6 +1,6 @@
 # Studio Mimine — consignes pour Claude
 
-Site vitrine de Studio Mimine, agence de communication **fictive** (projet étudiant SAÉ 501, BUT MMI, IUT de Montbéliard). Objectif : site soigné, très animé. Équipe de 3, sous Windows, VS Code + Chrome. Langue du site et des commentaires : français.
+Site vitrine de Studio Mimine, petit studio de communication **fictif** (on dit « studio », jamais « agence ») (projet étudiant SAÉ 501, BUT MMI, IUT de Montbéliard). Objectif : site soigné, très animé. Équipe de 3, sous Windows, VS Code + Chrome. Langue du site et des commentaires : français.
 
 **Design : ne rien inventer.** Pas de couleurs, polices, mise en page ou contenu tant que l'équipe ne les a pas fournis. La charte va dans `@theme` de `src/styles/global.css`.
 

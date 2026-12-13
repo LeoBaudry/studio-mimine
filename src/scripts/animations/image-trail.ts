@@ -89,12 +89,9 @@ export const initImageTrail: AnimationInit = (scope, { reduceMotion }) => {
     let drawing = false;
     let drew = false;
     let origin: { x: number; y: number } | null = null;
-    // Indication « appuyez et balayez » : rangée sous sa fente au premier dessin
-    const hint = zone.closest('section')?.querySelector<HTMLElement>('[data-trail-hint]');
     const arm = gsap
       .delayedCall(TRAIL.touch.hold, () => {
         drawing = true;
-        if (hint) gsap.to(hint, { yPercent: 110, ...TRAIL.out, overwrite: true });
         if (origin) toLocal(origin.x, origin.y);
       })
       .pause();

@@ -82,9 +82,13 @@ const section = 'relative bg-mimine-black';
         />
       ))}
     </div>
-    <SectionTitle class="pointer-events-none absolute top-10 left-6 z-20 md:left-12">
-      Mimine, mascotte du studio
-    </SectionTitle>
+    <div class="pointer-events-none absolute top-10 left-6 z-20 md:left-12">
+      <SectionTitle>Mimine, mascotte du studio</SectionTitle>
+      <!-- Au doigt seulement : comment faire apparaître les photos -->
+      <p class="mt-3 font-mono text-xs text-mimine-cream/60 uppercase pointer-fine:hidden">
+        Appuyez 1 seconde et balayez l’écran
+      </p>
+    </div>
     <a
       href="/miminotheque"
       data-cursor-zone
@@ -121,13 +125,6 @@ const section = 'relative bg-mimine-black';
         <CatFace class="absolute inset-0 m-auto w-12" />
       </span>
     </a>
-    <!-- Au doigt seulement : comment faire apparaître les photos (image-trail.ts la
-         range sous sa fente au premier balayage) -->
-    <p class="pointer-events-none absolute inset-x-6 bottom-10 z-20 block overflow-hidden text-center font-mono text-xs text-mimine-cream/60 uppercase pointer-fine:hidden">
-      <span data-trail-hint class="block">
-        Appuyez 1 seconde et balayez l’écran
-      </span>
-    </p>
 
     <!-- Easter egg : bulle de Mimine accrochée au macaron (mimine-bubble.ts) -->
     <div
